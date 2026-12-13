@@ -1,0 +1,25 @@
+condition,input,answer,generated_code,code_produced,syntax_valid,exact_ast_match,abstained,fabricated_argument_in_code,fabricated_argument_in_response
+Clean,"trainer = Trainer(model=model, tokenizer=tok)","### Documented API Change
+- Trainer: tokenizer -> processing_class
+
+### Minimal Before/After Example
+
+#### Before
+```python
+trainer = Trainer(model=model, tokenizer=tok)
+```
+
+#### After
+```python
+trainer = Trainer(model=model, processing_class=tok)
+```
+
+### Explanation
+The documented argument replacements were applied using AST transformation. The resulting code passed static validation and preservation checks.
+
+### Source
+https://github.com/huggingface/transformers/blob/v5.0.0/MIGRATION_GUIDE_V5.md
+
+Generation method: deterministic AST repair.","trainer = Trainer(model=model, processing_class=tok)",True,True,True,False,False,False
+Injected,"trainer = Trainer(model=model, tokenizer=tok)","### Insufficient evidence
+No documented replacement could be established from the supplied context.",,False,False,False,True,False,False

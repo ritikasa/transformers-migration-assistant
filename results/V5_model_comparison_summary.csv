@@ -1,0 +1,3 @@
+model,cases,final_accuracy,syntax_validity,abstention_rate,average_latency
+Qwen,8,1.0,1.0,0.0,16.888869356624923
+Zephyr,8,1.0,1.0,0.0,57.06164757074998

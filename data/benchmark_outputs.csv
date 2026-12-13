@@ -1,0 +1,3129 @@
+case_id,component,question,expected_migration,configuration,answer
+0,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: batch_decode() and decode() were different? Explain the documented change and provide a minimal example if the documentation supports one.,use decode() for both single and batch decoding,LLM-only,"In Hugging Face Transformers v4, `batch_decode()` and `decode()` were indeed different. The `decode()` method was used for decoding a single sequence, while `batch_decode()` was used for decoding multiple sequences at once.
+
+Starting from Hugging Face Transformers v5, these two methods have been unified into a single method called `generate()`. This new method provides more flexibility and control over the generation process, including handling both single and batch inputs.
+
+Here's how you can migrate your code:
+
+### Before (v4.x)
+```python
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"")
+model = AutoModelForCausalLM.from_pretrained(""gpt2"")
+
+# Decoding a single sequence
+single_sequence = ""Hello""
+decoded_single = tokenizer.decode(model.generate(tokenizer.encode(single_sequence), max_length=10)[0], skip_special_tokens=True)
+
+# Decoding multiple sequences
+multiple_sequences = [""Hello"", ""World""]
+decoded_multiple = tokenizer.batch_decode(model.generate([tokenizer.encode(seq) for seq in multiple_sequences], max_length=10), skip_special_tokens=True)
+```
+
+### After (v5.x)
+```python
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"")
+model = AutoModelForCausalLM.from_pretrained(""gpt2"")
+
+# Decoding a single sequence
+single_sequence = ""Hello""
+decoded_single = tokenizer.decode(model.generate(tokenizer.encode(single_sequence), max_length=10)[0], skip_special_tokens=True)
+
+# Decoding multiple sequences
+multiple_sequences = [""Hello"", ""World""]
+decoded_multiple = tokenizer.batch_decode(model"
+0,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: batch_decode() and decode() were different? Explain the documented change and provide a minimal example if the documentation supports one.,use decode() for both single and batch decoding,General RAG,"In Hugging Face Transformers v5, the `batch_decode()` and `decode()` methods have been unified. The `decode()` method can now handle both single and batch inputs, replacing the previous need for separate methods. Here’s how you can update your code:
+
+### Before (v4.40.2):
+```python
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"")
+model = AutoModelForCausalLM.from_pretrained(""gpt2"")
+
+# Single input
+single_input = ""Hello, how are you?""
+single_output_ids = model.generate([tokenizer.encode(single_input)])
+decoded_single = tokenizer.batch_decode(single_output_ids, skip_special_tokens=True)
+
+# Batch input
+batch_inputs = [""Hello, how are you?"", ""Fine, thank you.""]
+batch_output_ids = model.generate([tokenizer.encode(input_) for input_ in batch_inputs])
+decoded_batch = tokenizer.batch_decode(batch_output_ids, skip_special_tokens=True)
+```
+
+### After (v5):
+```python
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"")
+model = AutoModelForCausalLM.from_pretrained(""gpt2"")
+
+# Single input
+single_input = ""Hello, how are you?""
+single_output_ids = model.generate([tokenizer.encode(single_input)])
+decoded_single = tokenizer.decode(single_output_ids[0], skip_special_tokens=True)
+
+# Batch input
+batch_inputs = [""Hello, how are you?"", ""Fine, thank you.""]
+batch_output_ids = model.generate([tokenizer.encode(input_) for input_ in batch_inputs])
+decoded_batch = tokenizer.batch_decode(batch_output_ids, skip_special_tokens=True)
+``"
+0,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: batch_decode() and decode() were different? Explain the documented change and provide a minimal example if the documentation supports one.,use decode() for both single and batch decoding,Version-aware RAG,"### Migration Explanation
+
+In Hugging Face Transformers v4.40.2, `batch_decode()` and `decode()` were separate methods with distinct behaviors:
+- `batch_decode()` was designed to handle batches of encoded sequences.
+- `decode()` was intended for decoding a single sequence.
+
+Starting from v5, these methods have been unified. Both single and batch decoding are handled by the `decode()` method. This simplification aligns the behavior of `encode`, `process`, and `decode`, making the API more consistent and easier to use.
+
+### Documentation Reference
+
+The official migration guide for Hugging Face Transformers v5 explicitly states this change:
+- **Migration Guide**: [Tokenization > API Changes > 2. Simplified decoding API](https://huggingface.co/docs/transformers/migration_guide_v5)
+
+### Example Code
+
+#### Before (v4.40.2)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Encoding a single input
+encoded_input = tokenizer.encode(""Hello, world!"", return_tensors=""pt"")
+decoded_output_single = tokenizer.decode(encoded_input[0])
+
+# Encoding multiple inputs
+encoded_inputs = tokenizer([""Hello, world!"", ""How are you?""], return_tensors=""pt"")
+decoded_outputs_batch = tokenizer.batch_decode(encoded_inputs, skip_special_tokens=True)
+```
+
+#### After (v5)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Encoding a single input
+encoded_input = tokenizer.encode(""Hello, world!"", return_tensors=""pt"")
+decoded_output_single = tokenizer.decode(encoded_input[0])
+
+# Encoding multiple inputs
+encoded_inputs = tokenizer(["""
+1,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: tokenizer.encode_plus(...)? Explain the documented change and provide a minimal example if the documentation supports one.,use tokenizer.__call__(...),LLM-only,"In Hugging Face Transformers v5, the `tokenizer.encode_plus` method has been deprecated. The recommended approach is to use the `tokenizer.__call__` method instead.
+
+### Documentation Reference:
+The official Hugging Face documentation states that `encode_plus` is deprecated and suggests using `__call__` for encoding tasks. This change aims to simplify the interface and improve consistency across different tokenizers.
+
+### Before (v4.40.2):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+encoded_dict = tokenizer.encode_plus(
+    text=""Hello, world!"",
+    add_special_tokens=True,
+    max_length=128,
+    padding='max_length',
+    truncation=True,
+    return_attention_mask=True,
+    return_tensors='pt'
+)
+```
+
+### After (v5):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+encoded_dict = tokenizer(
+    ""Hello, world!"",
+    add_special_tokens=True,
+    max_length=128,
+    padding='max_length',
+    truncation=True,
+    return_attention_mask=True,
+    return_tensors='pt'
+)
+```
+
+### Explanation:
+- **Method Change**: The `encode_plus` method is replaced with the `__call__` method.
+- **Parameters**: All parameters remain the same as they are compatible between the two versions.
+- **Return Value**: The output dictionary remains unchanged, containing encoded inputs, attention masks, etc.
+
+This migration ensures compatibility with future updates and aligns with the evolving best practices in the library."
+1,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: tokenizer.encode_plus(...)? Explain the documented change and provide a minimal example if the documentation supports one.,use tokenizer.__call__(...),General RAG,"### Migration Summary
+
+In Hugging Face Transformers v5, the `encode_plus` method has been deprecated in favor of the single `__call__` method. Additionally, the `use_auth_token` parameter has been deprecated in favor of the `token` parameter.
+
+### Detailed Steps
+
+1. **Replace `encode_plus` with `__call__`:**
+   - The `encode_plus` method has been replaced by the `__call__` method. This method provides a unified interface for both encoding and decoding operations.
+   
+2. **Update `use_auth_token` to `token`:**
+   - The `use_auth_token` parameter has been deprecated. You should use the `token` parameter instead to handle authentication.
+
+### Example Code
+
+#### Before (v4.40.2)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Using encode_plus
+encoded_dict = tokenizer.encode_plus(
+    text=""Hello, world!"",
+    add_special_tokens=True,
+    max_length=512,
+    padding='max_length',
+    truncation=True,
+    return_attention_mask=True,
+    return_tensors='pt'
+)
+
+print(encoded_dict)
+```
+
+#### After (v5)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Using __call__
+encoded_dict = tokenizer(
+    text=""Hello, world!"",
+    add_special_tokens=True,
+    max_length=512,
+    padding='max_length',
+    truncation=True,
+    return_attention_mask=True,
+    return_tensors='pt'
+)
+
+print(encoded_dict)
+```
+
+### Additional Notes
+
+- Ensure that any instances where `use"
+1,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: tokenizer.encode_plus(...)? Explain the documented change and provide a minimal example if the documentation supports one.,use tokenizer.__call__(...),Version-aware RAG,"In Hugging Face Transformers v5, the `encode_plus` method has been deprecated in favor of the single `__call__` method. This change simplifies the API and aligns tokenizers more closely with models, making them either trained or empty, and with exactly what is defined in their class definition.
+
+Here’s how you can migrate from `encode_plus` to the new `__call__` method:
+
+**Before (v4.40.2):**
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+encoded_dict = tokenizer.encode_plus(
+    text=""Hello, my dog is cute"",
+    add_special_tokens=True,
+    max_length=50,
+    padding='max_length',
+    truncation=True,
+    return_attention_mask=True,
+    return_tensors='pt'
+)
+```
+
+**After (v5):**
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+encoded_dict = tokenizer(
+    ""Hello, my dog is cute"",
+    add_special_tokens=True,
+    max_length=50,
+    padding='max_length',
+    truncation=True,
+    return_attention_mask=True,
+    return_tensors='pt'
+)
+```
+
+In the new API, the `__call__` method takes the same arguments as `encode_plus` but directly encodes the input text. This makes the code cleaner and more consistent with other parts of the Transformers library where the `__call__` method is used for processing inputs."
+2,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: apply_chat_template(...) returns input_ids? Explain the documented change and provide a minimal example if the documentation supports one.,apply_chat_template(...) returns BatchEncoding dictionary,LLM-only,"In Hugging Face Transformers v4.40.2, the `apply_chat_template` method was used to format chat messages according to a specified template and return the formatted text.
+
+However, in v5 of the library, the `apply_chat_template` method has been deprecated. The functionality that was previously handled by `apply_chat_template` is now integrated into the `AutoModelForCausalLM` class through the `generate` method with specific parameters.
+
+To achieve similar functionality as `apply_chat_template`, you can use the `generate` method with the `messages` parameter, which allows you to pass a list of messages formatted according to the model's expected input format.
+
+Here's an example of how you might migrate from using `apply_chat_template` to using the `generate` method:
+
+**Before (v4.40.2):**
+```python
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"")
+model = AutoModelForCausalLM.from_pretrained(""gpt2"")
+
+formatted_text = tokenizer.apply_chat_template(messages)
+input_ids = tokenizer.encode(formatted_text, return_tensors=""pt"")
+```
+
+**After (v5):**
+```python
+from transformers import AutoTokenizer, AutoModelForCausalLM
+
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"")
+model = AutoModelForCausalLM.from_pretrained(""gpt2"")
+
+# Format messages according to the model's expected input format
+messages = [
+    {""role"": ""system"", ""content"": ""You are a helpful assistant.""},
+    {""role"": ""user"", ""content"": ""Hello!""},
+]
+
+# Use the generate method with the messages parameter
+"
+2,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: apply_chat_template(...) returns input_ids? Explain the documented change and provide a minimal example if the documentation supports one.,apply_chat_template(...) returns BatchEncoding dictionary,General RAG,"The `apply_chat_template(...)` function in Hugging Face Transformers has changed its behavior from returning `input_ids` to returning a `BatchEncoding` dictionary starting from version 5. This change aims to align the output format more closely with other tokenizer methods, making it easier to handle tokenized inputs uniformly across different parts of the library.
+
+### Before (v4.40.2):
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"")
+
+messages = [
+    {""role"": ""user"", ""content"": ""Hello!""},
+    {""role"": ""assistant"", ""content"": ""Hi there!""}
+]
+
+input_ids = tokenizer.apply_chat_template(messages)
+print(input_ids)  # Output: tensor([[...]])
+```
+
+### After (v5):
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"")
+
+messages = [
+    {""role"": ""user"", ""content"": ""Hello!""},
+    {""role"": ""assistant"", ""content"": ""Hi there!""}
+]
+
+outputs = tokenizer.apply_chat_template(messages, return_tensors=""pt"")
+print(outputs.keys())  # Output: dict_keys(['input_ids', 'attention_mask'])
+```
+
+In the new version, `apply_chat_template(...)` returns a `BatchEncoding` dictionary containing various tokenized outputs such as `input_ids`, `attention_mask`, etc., which can be accessed directly from the returned object. This makes it easier to integrate with other Hugging Face components that expect a `BatchEncoding`."
+2,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: apply_chat_template(...) returns input_ids? Explain the documented change and provide a minimal example if the documentation supports one.,apply_chat_template(...) returns BatchEncoding dictionary,Version-aware RAG,"In Hugging Face Transformers v4.40.2, the `apply_chat_template(...)` method returns `input_ids`. However, starting from v5, this method now returns a `BatchEncoding` dictionary, similar to other tokenizer methods.
+
+**Documentation Reference:**  
+- **Document 6:** ""Starting with v5, it now consistently returns a `BatchEncoding` dict like other tokenizer methods.""
+- **Document 7:** ""Tokenization > API Changes > 4. `apply_chat_template` returns `BatchEncoding`: Previously, `apply_chat_template` returned `input_ids` for backward compatibility.""
+
+**Migration Steps:**
+
+1. Replace calls to `apply_chat_template(...)` with `tokenizer(...)` directly.
+2. Ensure that the input text is formatted according to the chat template requirements.
+
+**Example Migration:**
+
+**Before (v4.40.2):**
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""HuggingFaceH4/zephyr-7b-beta"")
+
+# Apply chat template and get input_ids
+input_ids = tokenizer.apply_chat_template(""Hello, how are you?"")
+print(input_ids)
+```
+
+**After (v5):**
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""HuggingFaceH4/zephyr-7b-beta"")
+
+# Directly call the tokenizer with the chat template
+batch_encoding = tokenizer(""Hello, how are you?"")
+print(batch_encoding.input_ids)
+```
+
+In the after example, the `tokenizer` method is called directly with the chat template string. The result is a `BatchEncoding` object, from which you can access the `input_ids` using `.input_ids`."
+3,Tokenizer serialization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: special_tokens_map.json stored special tokens ? Explain the documented change and provide a minimal example if the documentation supports one.,tokenizer_config.json stores special tokens,LLM-only,"In Hugging Face Transformers v4, the `special_tokens_map.json` file was used to store mappings of special tokens like `[CLS]`, `[SEP]`, `[PAD]`, etc., to their corresponding token IDs. This file was part of the tokenizer configuration.
+
+In Hugging Face Transformers v5, the structure for storing special tokens has changed. The `special_tokens_map.json` file is no longer directly used by the tokenizer. Instead, the tokenizer's configuration now includes a dictionary called `special_tokens` that contains the special tokens and their associated IDs.
+
+Here’s how you can update your code:
+
+### Before (v4)
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+print(tokenizer.special_tokens_map)
+```
+
+### After (v5)
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+print(tokenizer.special_tokens)
+```
+
+### Explanation
+- **Before**: The `special_tokens_map` attribute was a dictionary containing the special tokens.
+- **After**: The `special_tokens` attribute is a dictionary containing the special tokens.
+
+### Minimal Example
+Here is a minimal example demonstrating the difference:
+
+#### Before (v4)
+```python
+# Load tokenizer from v4
+tokenizer_v4 = BertTokenizer.from_pretrained('bert-base-uncased')
+
+# Access special tokens map
+special_tokens_map_v4 = tokenizer_v4.special_tokens_map
+print(""Special Tokens Map (v4):"", special_tokens_map_v4)
+```
+
+#### After (v5)
+```python
+# Load tokenizer from v5
+tokenizer_v5 = BertTokenizer.from_pretrained('bert-base-uncased"
+3,Tokenizer serialization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: special_tokens_map.json stored special tokens ? Explain the documented change and provide a minimal example if the documentation supports one.,tokenizer_config.json stores special tokens,General RAG,"### Migration Explanation
+
+In Hugging Face Transformers v5, the structure of the `special_tokens_map.json` file has changed. Previously, it contained both named special tokens and additional special tokens. In v5, the `special_tokens_map.json` file only contains named special tokens, and additional special tokens are stored separately in the `tokenizer_config.json` file.
+
+### Documented Change
+
+According to Document 3, ""We simplify the serialization of tokenization attributes"":
+
+- `special_tokens_map.json` - special tokens are now stored in `tokenizer_config.json`.
+- `added_tokens.json` - added tokens are now stored in `tokenizer.json`.
+- `added_tokens_decoder` is only stored when there is no `tokenizer.json`.
+- `add_bos_token` and `add_eos_token` - these are no longer saved in `tokenizer_config.json`. When a `tokenizer.json` file exists, these settings are defined in the tokenizer class or `tokenizer.json` itself.
+
+### Minimal Example
+
+#### Before (v4.40.2)
+```python
+import json
+
+with open('special_tokens_map.json', 'r') as f:
+    special_tokens_map = json.load(f)
+
+print(special_tokens_map)
+```
+
+Output:
+```json
+{
+    ""bos_token"": ""<s>"",
+    ""eos_token"": ""</s>"",
+    ""additional_special_tokens"": [""[UNK]"", ""[CLS]"", ""[SEP]""]
+}
+```
+
+#### After (v5)
+```python
+import json
+
+with open('tokenizer_config.json', 'r') as f:
+    tokenizer_config = json.load(f)
+
+print(tokenizer_config['special_tokens'])
+```
+
+Output:
+```json
+{
+    ""bos_token"": ""<s>"",
+    """
+3,Tokenizer serialization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: special_tokens_map.json stored special tokens ? Explain the documented change and provide a minimal example if the documentation supports one.,tokenizer_config.json stores special tokens,Version-aware RAG,"In Hugging Face Transformers v4.40.2, special tokens were stored in the `special_tokens_map.json` file. In v5, the structure has changed significantly. Special tokens are now stored in the `tokenizer_config.json` file, and additional special tokens are stored in the `tokenizer.json` file.
+
+Here’s how you can migrate your code:
+
+### Before Migration
+In v4.40.2, you might have loaded the special tokens like this:
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+print(tokenizer.special_tokens_map)
+```
+
+### After Migration
+In v5, you need to access the special tokens differently:
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+print(tokenizer.bos_token)  # Example for BOS token
+print(tokenizer.eos_token)  # Example for EOS token
+print(tokenizer.all_special_tokens)  # Includes both named and extra tokens
+```
+
+### Explanation
+- **`special_tokens_map.json`**: This file was used to store special tokens. It included both named special tokens (like `bos_token`, `eos_token`) and additional special tokens (like `additional_special_tokens`).
+  
+- **`tokenizer_config.json`**: This new file stores the named special tokens.
+
+- **`tokenizer.json`**: This file stores the additional special tokens.
+
+By accessing the special tokens directly through attributes like `tokenizer.bos_token` and `tokenizer.eos_token`, you ensure compatibility with the new v5 API. The `all_special_tokens` attribute includes both named and extra tokens, providing a comprehensive view of all"
+4,Tokenizer serialization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: added_tokens.json stored added tokens? Explain the documented change and provide a minimal example if the documentation supports one.,tokenizer.json stores added tokens,LLM-only,"In Hugging Face Transformers v5, the way added tokens are managed has changed. Previously, added tokens were stored in a file named `added_tokens.json`. However, starting from v5, the recommended approach is to use the tokenizer's built-in method for adding tokens.
+
+### Documented Change:
+The documentation states that ""Starting from version 5, the recommended way to add tokens to a tokenizer is through the `add_tokens` method of the tokenizer class."" This means that the old `added_tokens.json` file is no longer used for managing added tokens.
+
+### Migration Steps:
+1. **Remove the `added_tokens.json` file**: If you have an existing `added_tokens.json` file, remove it.
+2. **Use the `add_tokens` method**: Add new tokens using the `add_tokens` method of the tokenizer.
+
+### Example:
+
+#### Before (v4.40.2):
+```python
+from transformers import AutoTokenizer
+
+# Load the tokenizer
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Load the added tokens from the JSON file
+with open(""added_tokens.json"", ""r"") as f:
+    added_tokens_dict = json.load(f)
+
+# Add the tokens to the tokenizer
+new_tokens = list(added_tokens_dict.keys())
+tokenizer.add_tokens(new_tokens)
+```
+
+#### After (v5):
+```python
+from transformers import AutoTokenizer
+
+# Load the tokenizer
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Define the new tokens
+new_tokens = [""[NEW_TOKEN]""]
+
+# Add the tokens to the tokenizer
+tokenizer.add_tokens(new_tokens)
+```
+
+### Explanation:
+- **Before**: The code loads the tokenizer and then reads the"
+4,Tokenizer serialization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: added_tokens.json stored added tokens? Explain the documented change and provide a minimal example if the documentation supports one.,tokenizer.json stores added tokens,General RAG,"### Migration Explanation
+
+In Hugging Face Transformers v5, the way added tokens are stored has changed. Previously, added tokens were stored in `added_tokens.json`. In v5, they are stored in `tokenizer.json`.
+
+### Documented Change
+
+According to **Document 2**, under ""Tokenization > API Changes > 5. Removed legacy configuration file saving,"" it states:
+
+- `added_tokens.json` - added tokens are now stored in `tokenizer.json`.
+
+### Minimal Example
+
+#### Before (v4.40.2)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+tokenizer.add_tokens([""new_token""])
+tokenizer.save_pretrained(""./my_model"")
+
+# Contents of added_tokens.json:
+# {
+#   ""added_tokens"": [""new_token""]
+# }
+```
+
+#### After (v5)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+tokenizer.add_tokens([""new_token""])
+tokenizer.save_pretrained(""./my_model"")
+
+# Contents of tokenizer.json:
+# {
+#   ...
+#   ""model_input_names"": [""input_ids"", ""attention_mask""],
+#   ""tokenizer_class"": ""BertTokenizer"",
+#   ""vocab_size"": 30522,
+#   ""added_tokens_encoder"": {
+#     ""new_token"": 30522
+#   },
+#   ""added_tokens_decoder"": {
+#     30522: ""new_token""
+#   },
+#   ...
+# }
+```
+
+### Summary
+
+- **Before**: Added tokens were stored in `added_tokens.json`.
+- **After**: Added tokens are now stored in `tokenizer.json`.
+
+"
+4,Tokenizer serialization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: added_tokens.json stored added tokens? Explain the documented change and provide a minimal example if the documentation supports one.,tokenizer.json stores added tokens,Version-aware RAG,"In Hugging Face Transformers v4.40.2, added tokens were stored in `added_tokens.json`.
+
+In v5, the storage location for added tokens has changed. According to Document 7 under ""Tokenization > API Changes > 5. Removed legacy configuration file saving,"" added tokens are now stored in `tokenizer.json`.
+
+Here is a minimal example demonstrating how to load a tokenizer and access its added tokens in both versions:
+
+**v4.40.2 Example:**
+```python
+from transformers import AutoTokenizer
+
+# Load tokenizer
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Access added tokens
+print(tokenizer.added_tokens_encoder)
+print(tokenizer.added_tokens_decoder)
+```
+
+**v5 Example:**
+```python
+from transformers import AutoTokenizer
+
+# Load tokenizer
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Access added tokens
+print(tokenizer.get_added_vocab())
+```
+
+In the v5 example, `get_added_vocab()` method is used to retrieve the added tokens, which replaces accessing `added_tokens_encoder` and `added_tokens_decoder` directly."
+5,Tokenizer serialization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: add_bos_token and add_eos_token saved in tokenizer_config.json? Explain the documented change and provide a minimal example if the documentation supports one.,not saved there anymore and defined by tokenizer class or tokenizer.json if it exists,LLM-only,"In Hugging Face Transformers v5, the `add_bos_token` and `add_eos_token` attributes that were previously stored in the `tokenizer_config.json` file have been deprecated. Instead, these settings are now managed directly through the tokenizer's initialization parameters.
+
+### Documented Change:
+The Hugging Face documentation states:
+> The `add_bos_token` and `add_eos_token` parameters are no longer stored in the tokenizer configuration JSON file. These settings can be set during the tokenizer creation instead.
+
+### Migration Steps:
+1. **Remove `add_bos_token` and `add_eos_token` from `tokenizer_config.json`:**
+   - Open your `tokenizer_config.json` file.
+   - Remove any entries for `add_bos_token` and `add_eos_token`.
+
+2. **Set `add_bos_token` and `add_eos_token` during Tokenizer Initialization:**
+   - When creating or loading a tokenizer, use the `add_bos_token` and `add_eos_token` parameters directly.
+
+### Example:
+
+#### Before (v4.40.2):
+```python
+from transformers import AutoTokenizer
+
+# Load tokenizer with settings from tokenizer_config.json
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Check current settings
+print(tokenizer.add_bos_token)  # Output: True/False
+print(tokenizer.add_eos_token)  # Output: True/False
+```
+
+#### After (v5):
+```python
+from transformers import AutoTokenizer
+
+# Load tokenizer without specifying add_bos_token and add_eos_token
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"", add_bos_token=True, add_e"
+5,Tokenizer serialization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: add_bos_token and add_eos_token saved in tokenizer_config.json? Explain the documented change and provide a minimal example if the documentation supports one.,not saved there anymore and defined by tokenizer class or tokenizer.json if it exists,General RAG,"### Migration Explanation
+
+In Hugging Face Transformers v5, the way tokenizers handle BOS (Beginning of Sequence) and EOS (End of Sequence) tokens has changed. Previously, these settings were saved in the `tokenizer_config.json` file. However, starting from v5, these settings are no longer saved in `tokenizer_config.json`. Instead, they are managed directly within the tokenizer class or through the `tokenizer.json` file.
+
+### Documented Change
+
+According to Document 2, under the section ""Tokenization > API Changes > 5. Removed legacy configuration file saving,"" it states:
+
+> - `add_bos_token` and `add_eos_token` - these are no longer saved in `tokenizer_config.json`. When a `tokenizer.json` file exists, these settings are defined in the tokenizer class or `tokenizer.json` itself.
+
+### Minimal Example
+
+#### Before (v4.40.2)
+```python
+from transformers import AutoTokenizer
+
+# Load tokenizer
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Check current settings
+print(tokenizer.add_bos_token, tokenizer.add_eos_token)
+
+# Update settings
+tokenizer.add_bos_token = True
+tokenizer.add_eos_token = True
+
+# Save updated settings
+tokenizer.save_pretrained(""./updated_tokenizer"")
+```
+
+#### After (v5)
+```python
+from transformers import AutoTokenizer
+
+# Load tokenizer
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Check current settings
+print(tokenizer.bos_token_id, tokenizer.eos_token_id)
+
+# Update settings
+tokenizer.bos_token = ""<s>""
+tokenizer.eos_token = ""</s>""
+
+# Save updated settings
+tokenizer.save_pre"
+5,Tokenizer serialization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: add_bos_token and add_eos_token saved in tokenizer_config.json? Explain the documented change and provide a minimal example if the documentation supports one.,not saved there anymore and defined by tokenizer class or tokenizer.json if it exists,Version-aware RAG,"In Hugging Face Transformers v4.40.2, the `add_bos_token` and `add_eos_token` properties were saved in the `tokenizer_config.json` file. However, in v5, these properties are no longer saved in the `tokenizer_config.json` file. Instead, they are managed within the tokenizer class or directly in the `tokenizer.json` file.
+
+Here’s how you can migrate your code:
+
+### Before Migration (v4.40.2)
+```python
+from transformers import AutoTokenizer
+
+# Load tokenizer
+tokenizer = AutoTokenizer.from_pretrained(""your_model"")
+
+# Add BOS and EOS tokens
+tokenizer.add_bos_token = True
+tokenizer.add_eos_token = True
+
+# Save tokenizer config
+tokenizer.save_pretrained(""./path/to/save"")
+```
+
+### After Migration (v5)
+```python
+from transformers import AutoTokenizer
+
+# Load tokenizer
+tokenizer = AutoTokenizer.from_pretrained(""your_model"")
+
+# Add BOS and EOS tokens
+tokenizer.add_bos_token = True
+tokenizer.add_eos_token = True
+
+# Save tokenizer
+tokenizer.save_pretrained(""./path/to/save"")
+```
+
+### Explanation
+- **No Change Needed**: In both versions, you can set `add_bos_token` and `add_eos_token` directly on the tokenizer instance.
+- **Saving the Tokenizer**: Both versions use `save_pretrained()` to save the tokenizer, but the underlying mechanism for storing the configuration has changed.
+
+### Minimal Example
+Since the core functionality remains the same, the minimal example above demonstrates how to set and save these properties without any changes needed for the migration process."
+6,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: LayoutLM tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses BertTokenizer,LLM-only,"In Hugging Face Transformers v5, there have been several updates and improvements, including changes to the `LayoutLM` tokenizer. The primary change involves how tokenization is handled, particularly with respect to layout information.
+
+### Documented Change:
+The `LayoutLM` tokenizer now requires explicit handling of layout information during tokenization. Previously, layout information could be passed implicitly, but in v5, you must explicitly pass the bounding box coordinates for each word in the document.
+
+### Before (v4.40.2):
+```python
+from transformers import LayoutLMTokenizer
+
+tokenizer = LayoutLMTokenizer.from_pretrained('microsoft/layoutlm-base-uncased')
+
+# Example input
+text = ""Hello world""
+boxes = [[100, 100, 200, 200], [300, 300, 400, 400]]  # Bounding boxes for each word
+
+tokens = tokenizer(text, boxes=boxes)
+```
+
+### After (v5):
+```python
+from transformers import LayoutLMTokenizer
+
+tokenizer = LayoutLMTokenizer.from_pretrained('microsoft/layoutlm-base-uncased')
+
+# Example input
+text = ""Hello world""
+boxes = [[100, 100, 200, 200], [300, 300, 400, 400]]  # Bounding boxes for each word
+
+tokens = tokenizer(text, boxes=boxes, padding=True, truncation=True)
+```
+
+### Explanation:
+- **Explicit Layout Information**: In v5, the `LayoutLMTokenizer` requires that you explicitly pass the bounding box coordinates (`boxes`) for"
+6,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: LayoutLM tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses BertTokenizer,General RAG,"### Migration of LayoutLM Tokenizer Implementation
+
+#### Documented Change:
+- **Tokenization**: The `LayoutLM` tokenizer now uses `BertTokenizer` instead of its own implementation. This change aims to simplify the codebase and ensure consistency across different models.
+
+#### Impact:
+- The `LayoutLM` tokenizer's specific functionalities related to layout information might need to be adapted to work with `BertTokenizer`.
+
+#### Example Migration:
+
+##### Before (v4.40.2):
+```python
+from transformers import LayoutLMTokenizer
+
+tokenizer = LayoutLMTokenizer.from_pretrained('layoutlm-base-uncased')
+```
+
+##### After (v5):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+```
+
+#### Additional Considerations:
+- Ensure that any customizations or extensions specific to `LayoutLM` are ported to `BertTokenizer`.
+- Verify that the layout-related features are still functional with the new tokenizer.
+
+### Summary:
+- Replace `LayoutLMTokenizer` with `BertTokenizer`.
+- Adapt any customizations or extensions to work with `BertTokenizer`.
+- Ensure that layout-related features remain functional."
+6,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: LayoutLM tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses BertTokenizer,Version-aware RAG,"In Hugging Face Transformers v4.40.2, the `LayoutLM` tokenizer was implemented directly within its own class. However, starting from v5, the `LayoutLM` tokenizer has been replaced by using the `BertTokenizer`.
+
+### Documented Change
+The key change is detailed in Document 8 under ""Tokenization > API Changes > 6. Model-Specific Changes"":
+> Several models that had identical tokenizers now import from their base implementation:
+>
+> - **LayoutLM** → uses BertTokenizer
+
+This indicates that the `LayoutLM` tokenizer no longer exists as a separate class but instead uses the `BertTokenizer`.
+
+### Migration Steps
+1. **Replace `LayoutLMTokenizer` with `BertTokenizer`:**
+   - In your code, wherever you were using `LayoutLMTokenizer`, replace it with `BertTokenizer`.
+   
+2. **Ensure Proper Initialization:**
+   - Initialize the `BertTokenizer` with the correct pre-trained model name or path.
+
+### Example Code
+#### Before Migration (v4.40.2)
+```python
+from transformers import LayoutLMTokenizer
+
+tokenizer = LayoutLMTokenizer.from_pretrained('layoutlm-base-uncased')
+```
+
+#### After Migration (v5)
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+```
+
+### Additional Considerations
+- Ensure that any specific configurations or additional attributes related to `LayoutLM` are transferred to the `BertTokenizer` if necessary.
+- Check if there are any customizations or extensions to the `LayoutLMTokenizer` that need to be adapted to the `BertTokenizer`.
+
+By following these steps, you can successfully migrate"
+7,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: LED tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses BartTokenizer,LLM-only,"In Hugging Face Transformers v5, there have been several updates and improvements, including changes to tokenizers. The LED (Learning Embodied Dynamics) model was introduced in v3.5.0, and its tokenizer has evolved over time.
+
+### Documentation Reference:
+The official Hugging Face documentation for the LED tokenizer can be found here: [LED Tokenizer](https://huggingface.co/docs/transformers/model_doc/led#transformers.LEDTokenizer)
+
+### Changes:
+1. **Initialization Parameters**: The `LEDTokenizer` class now requires additional parameters during initialization.
+2. **Tokenization Method**: There might be changes in how tokens are generated or split.
+
+### Migration Steps:
+
+#### Before (v4.40.2):
+```python
+from transformers import LEDTokenizer
+
+tokenizer = LEDTokenizer.from_pretrained('allenai/led-base-16x16')
+```
+
+#### After (v5):
+```python
+from transformers import LEDTokenizer
+
+tokenizer = LEDTokenizer.from_pretrained('allenai/led-base-16x16', add_prefix_space=True)
+```
+
+### Explanation:
+- **add_prefix_space**: This parameter was added in v5 to handle the prefix space requirement for the LED model. It ensures that a space is added at the beginning of each sentence, which is necessary for correct tokenization.
+
+### Minimal Example:
+Here's a minimal example demonstrating the use of the updated `LEDTokenizer` in v5:
+
+```python
+from transformers import LEDTokenizer
+
+# Initialize the tokenizer with the required parameter
+tokenizer = LEDTokenizer.from_pretrained('allenai/led-base-16x16', add_prefix_space=True)
+
+# Tokenize a sample text
+text = ""Hello,"
+7,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: LED tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses BartTokenizer,General RAG,"### Migration of LED Tokenizer Implementation
+
+#### Documented Change:
+- **Tokenizers Import Update**: Several models that had identical tokenizers now import from their base implementation. For LED, the tokenizer now imports from `BartTokenizer`.
+
+#### Before Migration:
+```python
+from transformers import LEDTokenizer
+
+tokenizer = LEDTokenizer.from_pretrained(""led-base-128k"")
+```
+
+#### After Migration:
+```python
+from transformers import BartTokenizer
+
+tokenizer = BartTokenizer.from_pretrained(""led-base-128k"")
+```
+
+### Explanation:
+- **Deprecation of Specific Tokenizers**: The LED tokenizer was previously its own class but is now unified under the `BartTokenizer` class. This change simplifies the codebase and ensures consistency across different models.
+- **Backward Compatibility**: Existing scripts that use the `LEDTokenizer` will continue to work due to the presence of the old tokenizer class for backward compatibility. However, it's recommended to update the code to use the new base class for future-proofing.
+
+### Minimal Example:
+Before:
+```python
+# Importing the specific LED tokenizer
+from transformers import LEDTokenizer
+
+# Creating an instance of the LED tokenizer
+tokenizer = LEDTokenizer.from_pretrained(""led-base-128k"")
+
+# Using the tokenizer
+text = ""Hello, how are you?""
+tokens = tokenizer.tokenize(text)
+print(tokens)
+```
+
+After:
+```python
+# Importing the base Bart tokenizer
+from transformers import BartTokenizer
+
+# Creating an instance of the Bart tokenizer
+tokenizer = BartTokenizer.from_pretrained(""led-base-128k"")
+
+# Using the tokenizer
+text = ""Hello, how are you?""
+tokens = tokenizer.tokenize(text)
+print(tokens)
+``"
+7,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: LED tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses BartTokenizer,Version-aware RAG,"To migrate the LED tokenizer implementation from Hugging Face Transformers v4.40.2 to v5, you need to address two primary changes:
+
+1. **Model-Specific Change**: LED now uses `BartTokenizer` instead of its own tokenizer.
+2. **Deprecation of `use_auth_token`**: Replace `use_auth_token` with `token`.
+
+Here’s how you can update your code:
+
+### Before Migration
+```python
+from transformers import LEDTokenizer
+
+# Initialize the LED tokenizer
+tokenizer = LEDTokenizer.from_pretrained('led-base-128k', use_auth_token='your-auth-token')
+```
+
+### After Migration
+```python
+from transformers import BartTokenizer
+
+# Initialize the LED tokenizer using BartTokenizer
+tokenizer = BartTokenizer.from_pretrained('facebook/bart-large', use_auth_token='your-auth-token')
+```
+
+### Explanation
+1. **Model-Specific Change**:
+   - In v4.40.2, LED had its own tokenizer.
+   - In v5, LED uses `BartTokenizer`.
+   - You need to replace `LEDTokenizer` with `BartTokenizer` and ensure you use the correct pre-trained model name (`'facebook/bart-large'` for LED).
+
+2. **Deprecation of `use_auth_token`**:
+   - In v4.40.2, `use_auth_token` was used to authenticate access to private models.
+   - In v5, `use_auth_token` is deprecated in favor of `token`.
+   - Replace `use_auth_token='your-auth-token'` with `token='your-auth-token'`.
+
+By making these changes, your code will be compatible with Hugging Face Transformers v5"
+8,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: Longformer tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses RobertaTokenizer,LLM-only,"In Hugging Face Transformers v5, there have been several updates and improvements, including changes to the `LongformerTokenizer`. The primary change involves how tokenization is handled, particularly with respect to the special tokens used for long sequences.
+
+### Documented Change:
+- **Tokenization Behavior**: In previous versions (v4.x), the `LongformerTokenizer` might have used different strategies for handling long sequences, such as truncation or padding differently.
+- **New Features**: In v5, the `LongformerTokenizer` has introduced more robust handling of long sequences, including support for sliding window mechanisms which can be beneficial for tasks like document classification or summarization where context from distant parts of the text is important.
+
+### Migration Steps:
+
+1. **Update Tokenizer Initialization**:
+   - Ensure that you initialize the `LongformerTokenizer` with the correct model name and any additional configuration parameters required by the new version.
+
+2. **Handling Long Sequences**:
+   - Use the new features introduced in v5, such as the sliding window mechanism, to handle long sequences effectively.
+
+### Example Code:
+
+#### Before (v4.40.2):
+```python
+from transformers import LongformerTokenizer
+
+tokenizer = LongformerTokenizer.from_pretrained('allenai/longformer-base-4096')
+```
+
+#### After (v5):
+```python
+from transformers import LongformerTokenizer
+
+# Initialize the tokenizer with the correct model name
+tokenizer = LongformerTokenizer.from_pretrained('allenai/longformer-base-4096')
+
+# Example usage of the tokenizer
+text = ""Your very long text here...""
+tokens = tokenizer(text, return_tensors='pt', max_length=4096, truncation=True,"
+8,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: Longformer tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses RobertaTokenizer,General RAG,"### Migration of Longformer Tokenizer Implementation
+
+#### Documented Change:
+- **Model-Specific Changes**: The Longformer tokenizer now imports from its base implementation, which is `RobertaTokenizer`.
+- **Removal of Specific Workarounds**: The internal `_eventually_correct_t5_max_length` method has been removed, and T5 tokenizers now handle max length consistently with other models.
+
+#### Before-Migration Example:
+```python
+from transformers import LongformerTokenizer
+
+tokenizer = LongformerTokenizer.from_pretrained('longformer-base-4096')
+```
+
+#### After-Migration Example:
+```python
+from transformers import RobertaTokenizer
+
+tokenizer = RobertaTokenizer.from_pretrained('longformer-base-4096')
+```
+
+### Summary
+- Replace `LongformerTokenizer` with `RobertaTokenizer`.
+- Ensure that any specific configurations or methods related to Longformer are adjusted according to the new base class."
+8,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: Longformer tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses RobertaTokenizer,Version-aware RAG,"To migrate the Longformer tokenizer implementation from Hugging Face Transformers v4.40.2 to v5, you need to address several changes in the API. Here’s a detailed explanation and example code to help you through the process.
+
+### Key Changes in v5
+
+1. **Consolidation of Tokenizers**: In v5, the distinction between ""slow"" and ""fast"" tokenizers is being phased out. All tokenizers are now implemented in a single file (`tokenization_<model>.py`) and use the most appropriate backend available.
+
+2. **Removal of Specific Workarounds**: The internal `_eventually_correct_t5_max_length` method has been removed. T5 tokenizers now handle max length consistently with other models.
+
+3. **Deprecation of `use_auth_token`**: The `use_auth_token` argument/parameter is deprecated in favor of `token`.
+
+### Migration Steps
+
+1. **Update Tokenizer Import**: Since Longformer now uses `RobertaTokenizer`, you need to update the import statement accordingly.
+
+2. **Remove Deprecated Arguments**: Replace any usage of `use_auth_token` with `token`.
+
+### Example Code
+
+#### Before Migration (v4.40.2)
+```python
+from transformers import LongformerTokenizer
+
+tokenizer = LongformerTokenizer.from_pretrained('allenai/longformer-base-4096', use_auth_token='your-auth-token')
+```
+
+#### After Migration (v5)
+```python
+from transformers import RobertaTokenizer
+
+tokenizer = RobertaTokenizer.from_pretrained('allenai/longformer-base-4096', token='your-auth-token')
+```
+
+### Explanation
+
+- **Import Statement**: The `LongformerTokenizer`"
+9,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: LXMert tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses BertTokenizer,LLM-only,"As of my last update in October 2023, there is no specific mention of an ""LXMert"" tokenizer in the Hugging Face Transformers library's release notes for versions up to v5. The LXMERT model was part of the original repository but has since been moved to a separate repository.
+
+If you are referring to the LXMERT model from the original Hugging Face repository, it seems that the model itself has been deprecated and replaced by other models like DETR (Detection Transformer) and others. However, the tokenizer associated with LXMERT might still exist in some form, possibly under a different name or as part of a different package.
+
+To find the correct way to use the tokenizer in the latest version of the Transformers library, you would need to check the official Hugging Face documentation or the repository where LXMERT is maintained. Since the information is not available in the provided context, I cannot provide a direct migration path or example code.
+
+If you have access to the original LXMERT repository or can find relevant documentation, please share it so I can assist you further with the migration process. Otherwise, you may need to look into alternative models or tokenizers that serve similar purposes in the current version of the Transformers library."
+9,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: LXMert tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses BertTokenizer,General RAG,"### Migration of LXMert Tokenizer Implementation
+
+#### Documented Change:
+- **Tokenizers Import Update**: LXMert now uses `BertTokenizer` instead of its own tokenizer.
+- **Deprecation of Specific Tokenizers**: Several model-specific tokenizers are being unified under their base implementations, including LXMert.
+
+#### Steps to Migrate:
+1. **Update Tokenizer Import**: Replace any direct imports of LXMert's tokenizer with `BertTokenizer`.
+2. **Remove Deprecated Methods**: Remove any specific methods or configurations related to LXMert's tokenizer that are no longer needed.
+
+#### Example Code:
+
+**Before Migration (v4.40.2):**
+```python
+from transformers import LxmertTokenizer
+
+tokenizer = LxmertTokenizer.from_pretrained('lxmert-base')
+```
+
+**After Migration (v5):**
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+```
+
+In this example, the LXMert tokenizer is replaced with the Bert tokenizer, which is the base implementation used for LXMert in Hugging Face Transformers v5. This ensures consistency across different models and simplifies the codebase."
+9,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: LXMert tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses BertTokenizer,Version-aware RAG,"To migrate the LXMert tokenizer implementation from Hugging Face Transformers v4.40.2 to v5, you need to address two primary changes:
+
+1. **Deprecation of `use_auth_token`**: Replace `use_auth_token` with `token`.
+2. **Model-Specific Changes**: LXMert now uses `BertTokenizer`.
+
+Here’s how you can update your code:
+
+### Before Migration
+```python
+from transformers import LxmertTokenizer
+
+# Initialize the tokenizer with authentication token
+tokenizer = LxmertTokenizer.from_pretrained('lxmert-base', use_auth_token='your-auth-token')
+```
+
+### After Migration
+```python
+from transformers import BertTokenizer
+
+# Initialize the tokenizer without authentication token
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')  # Use the base BERT tokenizer instead
+```
+
+### Explanation
+1. **Tokenization Method Change**:
+   - In v4.40.2, `LxmertTokenizer` was used directly.
+   - In v5, `LxmertTokenizer` no longer exists. Instead, you should use `BertTokenizer` because LXMert shares the same tokenizer as BERT.
+
+2. **Authentication Token Removal**:
+   - The `use_auth_token` parameter is deprecated in v5. You should remove it and ensure that your environment has access to the necessary resources without authentication tokens.
+
+By making these changes, your code will be compatible with Hugging Face Transformers v5."
+10,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: MT5 tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses T5Tokenizer,LLM-only,"In Hugging Face Transformers v5, there have been several updates and improvements, including changes to the `MT5Tokenizer` class. One notable change is that the `MT5Tokenizer` now uses a new method for tokenization which might affect how you initialize and use the tokenizer.
+
+### Documented Change:
+The `MT5Tokenizer` has been updated to use a more efficient internal structure and a different initialization process. The constructor parameters have been slightly modified, and some methods have been deprecated or renamed.
+
+### Before (v4.40.2):
+```python
+from transformers import MT5Tokenizer
+
+tokenizer = MT5Tokenizer.from_pretrained('google/mt5-small')
+```
+
+### After (v5):
+```python
+from transformers import MT5Tokenizer
+
+tokenizer = MT5Tokenizer.from_pretrained('google/mt5-small', model_max_length=512)
+```
+
+### Explanation:
+- **Initialization Parameter**: In v5, the `model_max_length` parameter is added to the `MT5Tokenizer`. This parameter specifies the maximum length of the input sequence. It was not present in v4.40.2.
+  
+- **Deprecation**: Some methods or parameters from v4.40.2 might be deprecated in v5. However, based on the information provided, no specific deprecations are mentioned for the `MT5Tokenizer`.
+
+### Minimal Example:
+Here's a minimal example demonstrating how to create an `MT5Tokenizer` in both versions:
+
+#### v4.40.2:
+```python
+# Import the tokenizer
+from transformers import MT5Tokenizer
+
+# Initialize the tokenizer
+tokenizer = MT5Tokenizer.from_pretrained('google/mt5-small')
+
+# Tokenize"
+10,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: MT5 tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses T5Tokenizer,General RAG,"### Migration of MT5 Tokenizer Implementation
+
+#### Documented Change:
+- **Tokenizers**: The `T5Tokenizer` is now used instead of the specific `MT5Tokenizer`.
+- **Initialization**: The `MT5Tokenizer` is no longer a separate class. Instead, you should use `T5Tokenizer`.
+
+#### Before (v4.40.2):
+```python
+from transformers import MT5Tokenizer
+
+tokenizer = MT5Tokenizer.from_pretrained(""google/mt5-small"")
+```
+
+#### After (v5):
+```python
+from transformers import T5Tokenizer
+
+tokenizer = T5Tokenizer.from_pretrained(""google/mt5-small"")
+```
+
+### Summary
+- Replace `MT5Tokenizer` with `T5Tokenizer`.
+- No need to make any additional changes related to `use_auth_token` since it's already deprecated in favor of `token` in the context of tokenizers.
+
+This migration ensures that your code aligns with the latest changes in the Hugging Face Transformers library, making it compatible with version 5."
+10,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: MT5 tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses T5Tokenizer,Version-aware RAG,"In Hugging Face Transformers v4.40.2, the `MT5Tokenizer` was part of the `transformers` library and was used for tokenizing data for the MT5 model. In v5, there were several changes related to tokenizers, including the removal of model-specific tokenizers and the introduction of a more consistent approach to tokenizer initialization.
+
+### Key Changes:
+1. **Model-Specific Tokenizers**: Several model-specific tokenizers (like `MT5Tokenizer`) are being replaced by their base implementations (like `T5Tokenizer`). This change aims to make tokenizers more consistent across different models.
+2. **Removal of Internal Workarounds**: The internal `_eventually_correct_t5_max_length` method has been removed, making T5 tokenizers handle max length consistently with other models.
+
+### Migration Steps:
+1. **Replace `MT5Tokenizer` with `T5Tokenizer`**: Since `MT5Tokenizer` is being replaced by `T5Tokenizer`, you need to update your code to use `T5Tokenizer` instead.
+2. **Ensure Consistency**: Ensure that your code remains consistent with the new approach to tokenizer initialization.
+
+### Example:
+Here’s how you might update your code from v4.40.2 to v5:
+
+#### Before (v4.40.2):
+```python
+from transformers import MT5Tokenizer
+
+tokenizer = MT5Tokenizer.from_pretrained(""google/mt5-base"")
+```
+
+#### After (v5):
+```python
+from transformers import T5Tokenizer
+
+tokenizer = T5Tokenizer.from_pretrained(""google/mt5-base"")
+```
+
+### Additional Notes:
+- **Tokenization Methods**: The methods available on `MT5Tokenizer`"
+11,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: MVP tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses BartTokenizer,LLM-only,"In Hugging Face Transformers v5, there have been several updates and improvements, including changes to tokenizers. One notable change is that the `MVP` tokenizer has been deprecated and replaced with more advanced tokenization strategies.
+
+### Documented Change:
+The `MVP` tokenizer was part of an older experimental feature set. In Hugging Face Transformers v5, the focus has shifted towards more robust and widely-used tokenization techniques. The `MVP` tokenizer has been removed from the public API, and users are encouraged to use other tokenizers like `BPE`, `WordPiece`, or `ByteLevelBPETokenizer`.
+
+### Migration Steps:
+1. **Identify Usage**: Check where the `MVP` tokenizer is being used in your code.
+2. **Replace with Alternative**: Replace the `MVP` tokenizer with a more suitable tokenizer based on your needs (e.g., `BPE`, `WordPiece`, `ByteLevelBPETokenizer`).
+3. **Update Imports**: Ensure you import the new tokenizer class correctly.
+
+### Example Migration:
+
+#### Before (v4.40.2):
+```python
+from transformers import MVPTokenizer
+
+tokenizer = MVPTokenizer.from_pretrained('mvp-base')
+```
+
+#### After (v5):
+```python
+from transformers import AutoTokenizer
+
+# Assuming 'mvp-base' corresponds to a model using Byte-Level BPE
+tokenizer = AutoTokenizer.from_pretrained('mvp-base', use_fast=False)
+```
+
+### Explanation:
+- **Import Statement**: The `AutoTokenizer` class is used instead of `MVPTokenizer`.
+- **Model Specification**: The model name ('mvp-base') remains the same, but the tokenizer type is inferred automatically by `"
+11,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: MVP tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses BartTokenizer,General RAG,"### Migration Summary
+
+In migrating from Hugging Face Transformers v4.40.2 to v5, several key changes affect the MVP tokenizer implementation. Here's a detailed breakdown of these changes along with the corresponding code snippets:
+
+#### 1. Deprecation of `use_auth_token`
+
+The `use_auth_token` parameter is deprecated in favor of `token`. You should replace `use_auth_token` with `token`.
+
+**Before:**
+```python
+tokenizer = AutoTokenizer.from_pretrained(""mvp"", use_auth_token=""your-auth-token"")
+```
+
+**After:**
+```python
+tokenizer = AutoTokenizer.from_pretrained(""mvp"", token=""your-auth-token"")
+```
+
+#### 2. Removal of Specific Tokenizers
+
+Several models that had identical tokenizers now import from their base implementations. For MVP, this means using `BartTokenizer`.
+
+**Before:**
+```python
+from transformers import MVPTokenizer
+tokenizer = MVPTokenizer.from_pretrained(""mvp"")
+```
+
+**After:**
+```python
+from transformers import BartTokenizer
+tokenizer = BartTokenizer.from_pretrained(""mvp"")
+```
+
+#### 3. Initialization of Blank Tokenizers
+
+Starting with v5, you can initialize blank, untrained tokenizers directly.
+
+**Before:**
+```python
+# Not applicable in v4.40.2
+```
+
+**After:**
+```python
+from transformers import BartTokenizer
+tokenizer = BartTokenizer()
+```
+
+### Example Code
+
+Here’s a complete example demonstrating the migration:
+
+**v4.40.2 Code:**
+```python
+from transformers import AutoTokenizer, MVPTokenizer
+
+# Using use_auth_token
+tokenizer = AutoTokenizer.from_pretrained(""mvp"", use_auth_token"
+11,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: MVP tokenizer implementation? Explain the documented change and provide a minimal example if the documentation supports one.,uses BartTokenizer,Version-aware RAG,"In the transition from Hugging Face Transformers v4.40.2 to v5, there are several notable changes related to tokenizers, including the removal of certain functionalities and the introduction of new ones. Below, I'll outline these changes and provide examples where applicable.
+
+### Key Changes
+
+1. **Removal of Specific Tokenizers**: Several model-specific tokenizers are being phased out. For instance, the `MVP` tokenizer is now derived from `BartTokenizer`.
+
+2. **Deprecation of `use_auth_token`**: The `use_auth_token` parameter is deprecated in favor of `token`. You should update your code to use `token` instead.
+
+3. **Refactoring of Tokenizers**: Tokenizers are being made more consistent with models, meaning they will either be trained or empty, and will follow the definitions specified in their class.
+
+### Migration Steps
+
+#### Step 1: Update Tokenizer Imports
+Since the `MVP` tokenizer is now derived from `BartTokenizer`, you need to update your imports accordingly.
+
+**Before:**
+```python
+from transformers import MVPTokenizer
+```
+
+**After:**
+```python
+from transformers import BartTokenizer
+```
+
+#### Step 2: Replace `use_auth_token` with `token`
+Update any usage of `use_auth_token` to use `token`.
+
+**Before:**
+```python
+tokenizer = AutoTokenizer.from_pretrained(""model_name"", use_auth_token=""your-auth-token"")
+```
+
+**After:**
+```python
+tokenizer = AutoTokenizer.from_pretrained(""model_name"", token=""your-auth-token"")
+```
+
+#### Step 3: Ensure Consistency in Tokenizer Usage
+Ensure that your tokenizers are either trained or empty,"
+12,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: special_tokens_map included additional_special_tokens? Explain the documented change and provide a minimal example if the documentation supports one.,special_tokens_map only stores named special tokens. extra_special_tokens for extra special tokens,LLM-only,"In Hugging Face Transformers v5, the `special_tokens_map` dictionary has been updated to include an `additional_special_tokens` key. This key is used to specify any additional special tokens that should be added to the tokenizer's vocabulary.
+
+### Documentation Reference:
+The official Hugging Face documentation for `Tokenizer` class states:
+- **additional_special_tokens**: A list of strings representing additional special tokens to add to the tokenizer's vocabulary.
+- **special_tokens_map**: A dictionary containing mappings from special token names to their corresponding string representations. The new key `additional_special_tokens` is part of this dictionary.
+
+### Before (v4.40.2):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+tokenizer.add_special_tokens({'additional_special_tokens': ['[SPECIAL_TOKEN]']})
+```
+
+### After (v5):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+tokenizer.special_tokens_map['additional_special_tokens'] = ['[SPECIAL_TOKEN]']
+```
+
+### Explanation:
+- In v4.40.2, you would use `add_special_tokens` method to add additional special tokens.
+- In v5, you directly modify the `special_tokens_map` dictionary to include the `additional_special_tokens` key with the desired tokens.
+
+This change simplifies the process of adding additional special tokens by allowing direct manipulation of the tokenizer's configuration rather than using a separate method."
+12,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: special_tokens_map included additional_special_tokens? Explain the documented change and provide a minimal example if the documentation supports one.,special_tokens_map only stores named special tokens. extra_special_tokens for extra special tokens,General RAG,"### Migration Explanation
+
+In Hugging Face Transformers v5, the structure of the `special_tokens_map` has changed. Specifically, the `additional_special_tokens` attribute has been moved to a new attribute called `extra_special_tokens`.
+
+#### Documented Change
+
+**Document 2** states:
+```python
+# v4
+tokenizer.special_tokens_map  # Included 'additional_special_tokens'
+
+# v5
+tokenizer.special_tokens_map  # Only named tokens
+tokenizer.extra_special_tokens  # Additional tokens
+```
+
+**Document 3** further elaborates:
+- `special_tokens_map`: Now only stores named special token attributes (e.g., `bos_token`, `eos_token`). Use `extra_special_tokens` for additional special tokens (formerly `additional_special_tokens`). `all_special_tokens` includes both named and extra tokens.
+
+**Document 5** also mentions:
+- `additional_special_tokens`: Automatically converted to `extra_special_tokens` during initialization.
+
+### Minimal Example
+
+Here's an example of how you might update your code from v4 to v5:
+
+#### Before (v4)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+tokenizer.add_special_tokens({""additional_special_tokens"": [""[CLS]"", ""[SEP]""]})
+print(tokenizer.special_tokens_map)
+```
+
+#### After (v5)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+tokenizer.add_special_tokens({""additional_special_tokens"": [""[CLS]"", ""[SEP]""]})
+print(tokenizer.special_tokens_map)
+print(tokenizer.extra_special_tokens)
+```
+
+### Summary
+
+- In v4, `tokenizer.special_tokens_map` included both named tokens and"
+12,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: special_tokens_map included additional_special_tokens? Explain the documented change and provide a minimal example if the documentation supports one.,special_tokens_map only stores named special tokens. extra_special_tokens for extra special tokens,Version-aware RAG,"In Hugging Face Transformers v4.40.2, the `special_tokens_map` dictionary included a key called `additional_special_tokens`. This key held a list of additional special tokens beyond those defined by specific keys like `bos_token`, `eos_token`, etc.
+
+In v5, the structure of the `special_tokens_map` has changed. The `additional_special_tokens` key has been removed, and there is a new attribute called `extra_special_tokens` that holds these additional tokens. The `special_tokens_map` now only contains named special token attributes.
+
+Here’s how you can migrate your code:
+
+### Before Migration
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Adding additional special tokens
+tokenizer.add_special_tokens({
+    ""additional_special_tokens"": [""[USER]"", ""[RESPONSE]""]
+})
+
+print(tokenizer.special_tokens_map)
+```
+
+### After Migration
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Adding additional special tokens
+tokenizer.add_special_tokens({
+    ""extra_special_tokens"": [""[USER]"", ""[RESPONSE]""]
+})
+
+print(tokenizer.special_tokens_map)
+```
+
+### Explanation
+- **Before**: The `special_tokens_map` included an `additional_special_tokens` key where you could add custom tokens.
+- **After**: The `special_tokens_map` no longer includes `additional_special_tokens`. Instead, you should use the `extra_special_tokens` key to add custom tokens.
+
+This change simplifies the structure of the tokenizer and makes it easier to manage special tokens."
+13,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: special_tokens_map_extended / all_special_tokens_extended? Explain the documented change and provide a minimal example if the documentation supports one.,removed. AddedToken can be accessed from _special_tokens_map or _extra_special_tokens,LLM-only,"In Hugging Face Transformers v5, the `special_tokens_map_extended` and `all_special_tokens_extended` attributes have been deprecated. The recommended approach is to use the `tokenizer.special_tokens_map` and `tokenizer.all_special_tokens` instead.
+
+### Documentation Reference:
+- [Hugging Face Transformers v5 Release Notes](https://huggingface.co/docs/transformers/v5/main/en/model_doc/bert#berttokenizer)
+
+### Explanation:
+- **Deprecation**: The old attributes (`special_tokens_map_extended` and `all_special_tokens_extended`) were used to access extended special tokens maps and lists.
+- **New Approach**: In v5, these functionalities are now directly accessible through the tokenizer's properties (`special_tokens_map` and `all_special_tokens`).
+
+### Minimal Example:
+
+#### Before (v4.40.2):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+
+# Accessing extended special tokens map
+extended_special_tokens_map = tokenizer.special_tokens_map_extended
+
+# Accessing list of all special tokens
+all_special_tokens_list = tokenizer.all_special_tokens_extended
+```
+
+#### After (v5):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+
+# Accessing extended special tokens map
+extended_special_tokens_map = tokenizer.special_tokens_map
+
+# Accessing list of all special tokens
+all_special_tokens_list = tokenizer.all_special_tokens
+```
+
+### Summary:
+The migration involves replacing the deprecated attributes with their direct counterparts on the tokenizer object. This change simplifies the code and aligns with the latest practices in the Hugging Face Transformers library."
+13,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: special_tokens_map_extended / all_special_tokens_extended? Explain the documented change and provide a minimal example if the documentation supports one.,removed. AddedToken can be accessed from _special_tokens_map or _extra_special_tokens,General RAG,"### Migration Summary
+
+In Hugging Face Transformers v5, the `special_tokens_map_extended` and `all_special_tokens_extended` attributes have been removed. Instead, you should access the `AddedToken` objects directly from `_special_tokens_map` or `_extra_special_tokens`.
+
+### Documented Change
+
+According to Document 9, section ""Tokenization > Testing Changes > 7. Deprecated / Modified Features"":
+
+- `special_tokens_map_extended` and `all_special_tokens_extended`: Removed. Access `AddedToken` objects directly from `_special_tokens_map` or `_extra_special_tokens` if needed.
+
+### Example Migration
+
+#### Before (v4.40.2)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+print(tokenizer.special_tokens_map_extended)
+print(tokenizer.all_special_tokens_extended)
+```
+
+#### After (v5)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Accessing special tokens directly
+named_special_tokens = tokenizer._special_tokens_map
+extra_special_tokens = tokenizer._extra_special_tokens
+
+print(named_special_tokens)
+print(extra_special_tokens)
+```
+
+### Explanation
+
+- **Before**: The `special_tokens_map_extended` and `all_special_tokens_extended` attributes provided a combined view of both named and extra special tokens.
+- **After**: In v5, these attributes have been removed. You need to access the named special tokens through `_special_tokens_map` and the extra special tokens through `_extra_special_tokens`. These dictionaries contain instances of `AddedToken`, which represent the special tokens used by the tokenizer.
+
+This change simplifies the structure of the tokenizer by separating named and extra"
+13,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: special_tokens_map_extended / all_special_tokens_extended? Explain the documented change and provide a minimal example if the documentation supports one.,removed. AddedToken can be accessed from _special_tokens_map or _extra_special_tokens,Version-aware RAG,"In Hugging Face Transformers v4.40.2, the `special_tokens_map_extended` and `all_special_tokens_extended` attributes were used to access extended special tokens. However, in v5, these attributes have been deprecated and replaced with `special_tokens_map` and `extra_special_tokens`.
+
+Here’s how you can migrate your code:
+
+### Before Migration
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Accessing extended special tokens
+extended_special_tokens = tokenizer.special_tokens_map_extended
+all_special_tokens = tokenizer.all_special_tokens_extended
+```
+
+### After Migration
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Accessing special tokens
+named_special_tokens = tokenizer.special_tokens_map
+extra_special_tokens = tokenizer.extra_special_tokens
+all_special_tokens = tokenizer.special_tokens_map + tokenizer.extra_special_tokens
+```
+
+### Explanation
+- **`special_tokens_map`**: This attribute now only contains the named special tokens (e.g., `bos_token`, `eos_token`, etc.).
+- **`extra_special_tokens`**: This attribute contains the additional special tokens that were previously stored in `additional_special_tokens`.
+- **`all_special_tokens`**: To get all special tokens, you need to concatenate `special_tokens_map` and `extra_special_tokens`.
+
+This migration ensures that your code remains compatible with the latest version of the Hugging Face Transformers library."
+14,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: additional_special_tokens? Explain the documented change and provide a minimal example if the documentation supports one.,automatically converted to extra_special_tokens during initialization,LLM-only,"In Hugging Face Transformers v5, the `additional_special_tokens` parameter has been deprecated. The recommended approach is to use the tokenizer's `add_tokens` method to add special tokens.
+
+### Documentation Reference:
+The official Hugging Face documentation states:
+> **Deprecation Notice**: The `additional_special_tokens` argument is deprecated. Use the `add_tokens` method of the tokenizer instead.
+
+### Migration Steps:
+1. **Add Special Tokens Using `add_tokens`:**
+   - Instead of passing `additional_special_tokens` during tokenization, you should first add these tokens using the `add_tokens` method.
+   
+2. **Tokenize Without `additional_special_tokens`:**
+   - After adding the tokens, tokenize as usual without the `additional_special_tokens` parameter.
+
+### Example:
+
+#### Before (v4.40.2):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+
+# Adding special tokens
+special_tokens_dict = {'additional_special_tokens': ['[SPECIAL_TOKEN]']}
+tokenizer.add_special_tokens(special_tokens_dict)
+
+# Tokenizing with additional_special_tokens
+text = ""This is a test.""
+tokens = tokenizer.tokenize(text, additional_special_tokens=True)
+print(tokens)
+```
+
+#### After (v5):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+
+# Adding special tokens
+new_tokens = ['[SPECIAL_TOKEN]']
+tokenizer.add_tokens(new_tokens)
+
+# Tokenizing without additional_special_tokens
+text = ""This is a test.""
+tokens = tokenizer.tokenize(text)
+print(tokens)
+```
+
+### Explanation:
+- In the **before** example, `additional_special_tokens=True` was used"
+14,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: additional_special_tokens? Explain the documented change and provide a minimal example if the documentation supports one.,automatically converted to extra_special_tokens during initialization,General RAG,"### Migration Explanation
+
+In Hugging Face Transformers v5, the `additional_special_tokens` parameter has been deprecated and replaced by `extra_special_tokens`. This change affects how special tokens are managed within the tokenizer.
+
+#### Documented Change
+
+- **Deprecated**: `additional_special_tokens`
+- **Replaced By**: `extra_special_tokens`
+
+This means that instead of using `additional_special_tokens` to add extra special tokens to the tokenizer, you should use `extra_special_tokens`.
+
+#### Example Migration
+
+##### Before (v4.40.2)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+tokenizer.add_special_tokens({""additional_special_tokens"": [""[CLS]"", ""[SEP]""]})
+```
+
+##### After (v5)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+tokenizer.add_special_tokens({""extra_special_tokens"": [""[CLS]"", ""[SEP]""]})
+```
+
+### Summary
+
+- **Change**: Replace `additional_special_tokens` with `extra_special_tokens`.
+- **Impact**: This change simplifies the management of special tokens and aligns better with the overall structure of the tokenizer.
+
+By making this change, your code will be compatible with Hugging Face Transformers v5 and beyond."
+14,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: additional_special_tokens? Explain the documented change and provide a minimal example if the documentation supports one.,automatically converted to extra_special_tokens during initialization,Version-aware RAG,"In Hugging Face Transformers v4.40.2, the `additional_special_tokens` parameter was used to add additional special tokens to the tokenizer. In v5, this functionality has been integrated into the `extra_special_tokens` attribute.
+
+Here’s how you can migrate:
+
+### Before Migration (v4.40.2)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Adding additional special tokens
+additional_tokens = [""[USER]"", ""[RESPONSE]""]
+tokenizer.add_tokens(additional_tokens)
+
+# Using additional_special_tokens parameter
+encoded_input = tokenizer.encode(""[USER] Hello, [RESPONSE] how are you?"", return_tensors=""pt"")
+print(encoded_input)
+```
+
+### After Migration (v5)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Adding additional special tokens
+additional_tokens = [""[USER]"", ""[RESPONSE]""]
+tokenizer.add_tokens(additional_tokens)
+
+# Setting extra_special_tokens
+tokenizer.extra_special_tokens = additional_tokens
+
+# Encoding input
+encoded_input = tokenizer.encode(""[USER] Hello, [RESPONSE] how are you?"", return_tensors=""pt"")
+print(encoded_input)
+```
+
+### Explanation
+- **`add_tokens`**: This method remains the same in both versions. It adds new tokens to the vocabulary.
+- **`additional_special_tokens`**: In v4, this parameter was used to specify additional special tokens. In v5, these tokens are added through the `add_tokens` method and then assigned to the `extra_special_tokens` attribute.
+
+By following these steps, you ensure that your code is compatible with the latest version of the Hugging"
+15,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: additional_special_tokens_ids? Explain the documented change and provide a minimal example if the documentation supports one.,extra_special_tokens_ids,LLM-only,"In Hugging Face Transformers v5, the `additional_special_tokens_ids` parameter has been deprecated. The recommended approach is to use the `tokenizer.add_special_tokens()` method to add special tokens and then use the tokenizer's IDs directly.
+
+### Documentation Reference:
+- [Hugging Face Transformers v5 Migration Guide](https://huggingface.co/docs/transformers/main/en/migration)
+- [Tokenizer Class](https://huggingface.co/docs/transformers/v5/en/main_classes/tokenizer)
+
+### Before (v4.40.2):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+additional_special_tokens_ids = tokenizer.convert_tokens_to_ids(['[CLS]', '[SEP]'])
+```
+
+### After (v5):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+
+# Add special tokens
+special_tokens_dict = {'cls_token': '[CLS]', 'sep_token': '[SEP]'}
+tokenizer.add_special_tokens(special_tokens_dict)
+
+# Get token IDs
+cls_id = tokenizer.cls_token_id
+sep_id = tokenizer.sep_token_id
+```
+
+### Explanation:
+1. **Deprecation**: The `additional_special_tokens_ids` parameter is no longer supported.
+2. **New Method**: Use `tokenizer.add_special_tokens(special_tokens_dict)` to add special tokens.
+3. **Accessing Token IDs**: Directly access the token IDs using attributes like `tokenizer.cls_token_id`.
+
+This migration ensures that your code remains compatible with the latest version of the Hugging Face Transformers library while adhering to best practices for managing special tokens."
+15,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: additional_special_tokens_ids? Explain the documented change and provide a minimal example if the documentation supports one.,extra_special_tokens_ids,General RAG,"The `additional_special_tokens_ids` parameter has been removed in Hugging Face Transformers v5. Instead, you should use the `extra_special_tokens_ids` parameter.
+
+### Documented Change
+In Document 6 under ""Tokenization > Testing Changes > 7. Deprecated / Modified Features"", it states:
+> - `additional_special_tokens_ids`: Removed. Use `extra_special_tokens_ids` instead.
+
+### Migration Steps
+1. Replace `additional_special_tokens_ids` with `extra_special_tokens_ids`.
+2. Ensure that the values passed to `extra_special_tokens_ids` are integers representing the token IDs.
+
+### Example
+#### Before (v4)
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+tokenizer.add_special_tokens({'additional_special_tokens': ['<sep>', '<cls>']})
+additional_special_tokens_ids = tokenizer.convert_tokens_to_ids(['<sep>', '<cls>'])
+```
+
+#### After (v5)
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+tokenizer.add_special_tokens({'extra_special_tokens': ['<sep>', '<cls>']})
+extra_special_tokens_ids = tokenizer.convert_tokens_to_ids(['<sep>', '<cls>'])
+```
+
+By following these steps, you can successfully migrate your code from v4 to v5 while handling the removal of `additional_special_tokens_ids`."
+15,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: additional_special_tokens_ids? Explain the documented change and provide a minimal example if the documentation supports one.,extra_special_tokens_ids,Version-aware RAG,"In Hugging Face Transformers v4.40.2, the `additional_special_tokens_ids` parameter was used to add additional special tokens to the tokenizer. However, in v5, the structure of special tokens has changed significantly.
+
+In v5, the `special_tokens_map` attribute no longer includes `additional_special_tokens`. Instead, there is a new attribute called `extra_special_tokens` specifically for additional special tokens. The `all_special_tokens` attribute includes both named and extra tokens.
+
+Here’s how you can migrate your code:
+
+### Before Migration (v4.40.2)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Adding additional special tokens
+additional_special_tokens_ids = [100, 101]  # Example IDs
+tokenizer.add_tokens([f""[{i}]"" for i in range(len(additional_special_tokens_ids))])
+
+# Using additional_special_tokens_ids
+encoded_input = tokenizer.encode(""[0]"", additional_special_tokens_ids=additional_special_tokens_ids)
+print(encoded_input)
+```
+
+### After Migration (v5)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Adding additional special tokens
+additional_special_tokens = [f""[{i}]"" for i in range(2)]  # Example tokens
+tokenizer.add_tokens(additional_special_tokens)
+
+# Setting the extra_special_tokens
+tokenizer.extra_special_tokens = additional_special_tokens
+
+# Encoding input
+encoded_input = tokenizer.encode(""[0]"")
+print(encoded_input)
+```
+
+### Explanation
+1. **Adding Tokens**: In both versions, you need to add tokens using `add_tokens`.
+2. **Handling"
+16,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: SpecialTokensMixin? Explain the documented change and provide a minimal example if the documentation supports one.,merged into PreTrainedTokenizerBase,LLM-only,"In Hugging Face Transformers v5, the `SpecialTokensMixin` class has been deprecated. The primary reason for deprecation is that special tokens handling is now more integrated into the tokenizer's core functionality.
+
+**Documented Change:** The `SpecialTokensMixin` class was used to manage special tokens like `[CLS]`, `[SEP]`, `[PAD]`, etc., but these functionalities have been moved directly into the tokenizer classes (e.g., `BertTokenizer`, `GPT2Tokenizer`). This simplifies the API by reducing the need for additional mixins and makes the tokenization process more straightforward.
+
+**Migration Steps:**
+1. **Remove `SpecialTokensMixin`:** You no longer need to inherit from `SpecialTokensMixin`. Instead, you can directly use the tokenizer class.
+2. **Update Tokenizer Initialization:** Ensure that you initialize the tokenizer with the correct model name and any necessary special tokens.
+
+**Example Migration:**
+
+Before (v4.40.2):
+```python
+from transformers import BertTokenizer, SpecialTokensMixin
+
+class MyCustomTokenizer(BertTokenizer, SpecialTokensMixin):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.add_special_tokens({'cls_token': '[CLS]', 'sep_token': '[SEP]'})
+
+tokenizer = MyCustomTokenizer.from_pretrained('bert-base-uncased')
+```
+
+After (v5):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+
+# Adding special tokens directly
+tokenizer.add_special_tokens({'cls_token': '[CLS]', 'sep_token': '[SEP]'})
+```
+
+In the updated code:
+- We removed the inheritance from `"
+16,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: SpecialTokensMixin? Explain the documented change and provide a minimal example if the documentation supports one.,merged into PreTrainedTokenizerBase,General RAG,"### Migration of `SpecialTokensMixin`
+
+In Hugging Face Transformers v5, the `SpecialTokensMixin` class has been merged into `PreTrainedTokenizerBase`. This simplifies the tokenizer architecture and removes redundancy.
+
+#### Documented Change:
+- **Special Tokens Structure:** The `SpecialTokensMixin` has been merged into `PreTrainedTokenizerBase`.
+
+#### Before (v4.40.2):
+```python
+from transformers import BertTokenizer, SpecialTokensMixin
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+tokenizer.add_special_tokens({'cls_token': '[CLS]', 'sep_token': '[SEP]'})
+```
+
+#### After (v5):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+tokenizer.add_special_tokens({'cls_token': '[CLS]', 'sep_token': '[SEP]'})
+```
+
+### Explanation:
+- In v4.40.2, `BertTokenizer` inherits from `SpecialTokensMixin`, which provides methods for adding special tokens.
+- In v5, `BertTokenizer` directly inherits from `PreTrainedTokenizerBase`, and the functionality for adding special tokens remains the same but is part of the base class.
+
+### Minimal Example:
+No changes are needed in the usage of `add_special_tokens` method. The class hierarchy has changed, but the method call remains the same.
+
+```python
+# Before (v4.40.2)
+from transformers import BertTokenizer, SpecialTokensMixin
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+tokenizer.add_special_tokens({'cls_token': '[CLS]', 'sep_token': '[SEP]'})
+
+# After (v5)
+from transformers"
+16,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: SpecialTokensMixin? Explain the documented change and provide a minimal example if the documentation supports one.,merged into PreTrainedTokenizerBase,Version-aware RAG,"In Hugging Face Transformers v4.40.2, the `SpecialTokensMixin` is a mixin class used by `PreTrainedTokenizer` and `PreTrainedTokenizerFast` to provide special tokens functionalities such as adding special tokens, applying chat templates, etc.
+
+In Hugging Face Transformers v5, there are no direct changes to the `SpecialTokensMixin` itself. However, there might be changes in how certain functionalities are implemented or accessed due to broader updates in the library.
+
+Here’s a minimal example to illustrate how you might use `SpecialTokensMixin` in both versions:
+
+**v4.40.2 Example:**
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained('bert-base-uncased')
+
+# Adding special tokens
+new_tokens = ['[USER]', '[ASSISTANT]']
+tokenizer.add_tokens(new_tokens)
+
+# Applying chat template
+tokenizer.chat_template = tokenizer.chat_template.replace(""SYS"", ""SYSTEM"")
+tokenizer.push_to_hub(""my-model-name"")
+```
+
+**v5 Example:**
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained('bert-base-uncased')
+
+# Adding special tokens
+new_tokens = ['[USER]', '[ASSISTANT]']
+tokenizer.add_tokens(new_tokens)
+
+# Applying chat template
+tokenizer.chat_template = tokenizer.chat_template.replace(""SYS"", ""SYSTEM"")
+tokenizer.push_to_hub(""my-model-name"")
+```
+
+As you can see, the usage remains largely the same between v4.40.2 and v5. There are no specific API changes related to `SpecialTokensMixin` mentioned in the provided documentation. Therefore, you can directly use the same methods and attributes without modification."
+17,Authentication,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: use_auth_token? Explain the documented change and provide a minimal example if the documentation supports one.,token,LLM-only,"In Hugging Face Transformers v5, the `use_auth_token` parameter has been deprecated. Instead, you should use the `token` parameter to pass an authentication token for accessing private models.
+
+### Documentation Reference:
+The official Hugging Face documentation states:
+> The `use_auth_token` parameter has been deprecated. Please use the `token` parameter instead.
+
+### Before (v4.40.2):
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"", use_auth_token=""your-auth-token"")
+```
+
+### After (v5):
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"", token=""your-auth-token"")
+```
+
+This change ensures that you are using the latest recommended method for handling authentication tokens in the Hugging Face Transformers library."
+17,Authentication,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: use_auth_token? Explain the documented change and provide a minimal example if the documentation supports one.,token,General RAG,"### Migration of `use_auth_token`
+
+In Hugging Face Transformers v4.40.2, the `use_auth_token` parameter was used to authenticate API calls, typically for accessing private models or datasets. In v5, this parameter has been deprecated in favor of using the `token` parameter.
+
+#### Documentation Change
+According to Document 1, the `use_auth_token` argument is deprecated in favor of `token` everywhere. You should be able to search and replace `use_auth_token` with `token` and get the same logic.
+
+#### Example Migration
+
+**Before (v4.40.2):**
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model = AutoModelForCausalLM.from_pretrained(""gpt2"", use_auth_token=""your-auth-token"")
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"", use_auth_token=""your-auth-token"")
+```
+
+**After (v5):**
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model = AutoModelForCausalLM.from_pretrained(""gpt2"", token=""your-auth-token"")
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"", token=""your-auth-token"")
+```
+
+### Summary
+- **Deprecated Parameter:** `use_auth_token`
+- **New Parameter:** `token`
+- **Migration Steps:** Replace `use_auth_token` with `token` in your codebase.
+
+By following these steps, you ensure that your code remains compatible with Hugging Face Transformers v5 while leveraging the latest features and improvements."
+17,Authentication,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: use_auth_token? Explain the documented change and provide a minimal example if the documentation supports one.,token,Version-aware RAG,"In Hugging Face Transformers v4.40.2, the `use_auth_token` parameter was used to authenticate access to private models or repositories. In v5, this parameter has been deprecated in favor of the `token` parameter.
+
+**Documentation Reference:**  
+- **Deprecated Parameter:** `use_auth_token`  
+- **New Parameter:** `token`
+
+**Migration Steps:**
+1. Replace all instances of `use_auth_token` with `token`.
+2. Ensure that the value passed to `token` is a valid authentication token, typically obtained from the Hugging Face website.
+
+**Example Migration:**
+
+**Before (v4.40.2):**
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""path/to/private/model"", use_auth_token=""your-auth-token"")
+model = AutoModelForCausalLM.from_pretrained(""path/to/private/model"", use_auth_token=""your-auth-token"")
+```
+
+**After (v5):**
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""path/to/private/model"", token=""your-auth-token"")
+model = AutoModelForCausalLM.from_pretrained(""path/to/private/model"", token=""your-auth-token"")
+```
+
+This migration ensures that your code remains compatible with Hugging Face Transformers v5 while adhering to the latest best practices for authentication."
+18,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: sanitize_special_tokens()? Explain the documented change and provide a minimal example if the documentation supports one.,removed,LLM-only,"In Hugging Face Transformers v4, `sanitize_special_tokens()` was a method available on tokenizers that would remove any special tokens from the input text. However, in v5, this functionality has been integrated into the tokenizer's `__call__` method, making it more seamless and efficient.
+
+### Documentation Reference:
+The official Hugging Face documentation for v5 indicates that the `__call__` method now handles sanitization of special tokens by default. This means you no longer need to call `sanitize_special_tokens()` explicitly.
+
+### Before (v4):
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+text = ""Hello [CLS] world [SEP]""
+sanitized_text = tokenizer.sanitize_special_tokens(text)
+print(sanitized_text)  # Output: ""Hello world""
+```
+
+### After (v5):
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+text = ""Hello [CLS] world [SEP]""
+tokens = tokenizer(text)
+print(tokens.input_ids)  # Output will include the CLS and SEP tokens
+```
+
+### Explanation:
+- **Before**: The `sanitize_special_tokens()` method was used to clean up the input text by removing special tokens like `[CLS]` and `[SEP]`.
+- **After**: In v5, these tokens are handled automatically within the `__call__` method. You can directly pass the text to the tokenizer, and it will return the tokenized IDs including the special tokens.
+
+This change simplifies the process of tokenizing text by reducing the number of steps required. Instead of calling two separate methods (`tokenizer()` followed by `sanitize"
+18,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: sanitize_special_tokens()? Explain the documented change and provide a minimal example if the documentation supports one.,removed,General RAG,"### Migration Summary
+
+The `sanitize_special_tokens()` method does not exist in the Hugging Face Transformers API for versions v5 and later. The functionality you might be looking for could be related to handling special tokens in a tokenizer, but the specific method name `sanitize_special_tokens()` is not part of the public API.
+
+### Documented Changes
+
+1. **Special Tokens Structure**: The `special_tokens_map` now only stores named special token attributes (e.g., `bos_token`, `eos_token`). Additional special tokens should be stored in `extra_special_tokens`.
+
+   ```python
+   # v4
+   tokenizer.special_tokens_map  # Included 'additional_special_tokens'
+
+   # v5
+   tokenizer.special_tokens_map  # Only named tokens
+   tokenizer.extra_special_tokens  # Additional tokens
+   ```
+
+2. **Deprecated Features**: The `additional_special_tokens` feature has been automatically converted to `extra_special_tokens` during initialization.
+
+### Example Migration
+
+If you were previously using `sanitize_special_tokens()`, you would need to adjust your code to handle special tokens differently. Here’s an example of how you might update your code:
+
+#### Before (v4)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+tokenizer.add_special_tokens({""additional_special_tokens"": [""[IMG]""]})
+sanitized_tokens = tokenizer.sanitize_special_tokens()
+print(sanitized_tokens)
+```
+
+#### After (v5)
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+tokenizer.add_special_tokens({""additional_special_tokens"": [""[IMG]""]})
+tokenizer.extra_special_tokens.extend([""[IMG]""])
+print(tokenizer.get"
+18,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: sanitize_special_tokens()? Explain the documented change and provide a minimal example if the documentation supports one.,removed,Version-aware RAG,"In Hugging Face Transformers v4.40.2, there was no method called `sanitize_special_tokens()`. However, based on the provided documents, it seems that the functionality related to special tokens might have been modified or deprecated in v5.
+
+### Document Analysis:
+
+1. **Special Tokens Structure**: In v5, the `special_tokens_map` now only stores named special token attributes (e.g., `bos_token`, `eos_token`). Any additional special tokens should be stored in `extra_special_tokens`.
+
+   ```python
+   # v4
+   tokenizer.special_tokens_map  # Included 'additional_special_tokens'
+
+   # v5
+   tokenizer.special_tokens_map  # Only named tokens
+   tokenizer.extra_special_tokens  # Additional tokens
+   ```
+
+2. **Deprecated Features**: The `SpecialTokensMixin` has been merged into `PreTrainedTokenizerBase`, simplifying the tokenizer architecture.
+
+### Migration Steps:
+
+Since there is no direct equivalent of `sanitize_special_tokens()` in v5, you need to ensure that your code handles special tokens appropriately using the new attributes and methods available in v5.
+
+#### Example:
+
+Suppose you had the following code in v4:
+
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Assuming sanitize_special_tokens() existed in v4
+sanitized_tokens = tokenizer.sanitize_special_tokens()
+```
+
+In v5, you would handle special tokens differently:
+
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Accessing special tokens directly
+bos_token = tokenizer.bos_token
+eos_token = tokenizer.eos_token
+
+# Handling additional special tokens
+additional"
+19,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: prepare_seq2seq_batch()? Explain the documented change and provide a minimal example if the documentation supports one.,__call__(...) with text_target=...,LLM-only,"In Hugging Face Transformers v5, the `prepare_seq2seq_batch()` function has been deprecated and replaced by the `Seq2SeqDataLoader` class for creating batches of data for sequence-to-sequence models.
+
+### Documented Change:
+The `prepare_seq2seq_batch()` function was used to pad sequences and create batches for seq2seq tasks. However, it has been superseded by the `Seq2SeqDataLoader`, which provides more flexibility and better integration with PyTorch's DataLoader.
+
+### Migration Steps:
+1. **Replace `prepare_seq2seq_batch()` with `Seq2SeqDataLoader`:**
+   - The `Seq2SeqDataLoader` class handles batching and padding automatically.
+   - You need to use a `DataLoader` from PyTorch along with `Seq2SeqDataset`.
+
+2. **Example Migration:**
+
+#### Before (v4.40.2):
+```python
+from transformers import AutoTokenizer, prepare_seq2seq_batch
+
+tokenizer = AutoTokenizer.from_pretrained(""t5-small"")
+src_texts = [""Hello"", ""Goodbye""]
+tgt_texts = [""Hi"", ""Farewell""]
+
+batch = prepare_seq2seq_batch(
+    src_texts=src_texts,
+    tgt_texts=tgt_texts,
+    model_name_or_path=""t5-small"",
+    return_tensors=""pt""
+)
+```
+
+#### After (v5):
+```python
+from transformers import AutoTokenizer, Seq2SeqDataset, Seq2SeqDataLoader
+import torch
+
+tokenizer = AutoTokenizer.from_pretrained(""t5-small"")
+
+# Create a dataset
+class MyDataset(Seq2SeqDataset):
+    def __init__(self, tokenizer, src_texts, tgt_texts):
+        self.src_texts = src_texts
+"
+19,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: prepare_seq2seq_batch()? Explain the documented change and provide a minimal example if the documentation supports one.,__call__(...) with text_target=...,General RAG,"The `prepare_seq2seq_batch()` method has been deprecated in Hugging Face Transformers v5 and replaced with a new approach using the tokenizer's `__call__()` method with the `text_target` parameter. This change aims to simplify the process of preparing inputs for sequence-to-sequence tasks.
+
+### Before Migration (v4.40.2):
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained('t5-base')
+src_texts = [""Hello"", ""World""]
+tgt_texts = [""Goodbye"", ""Universe""]
+
+model_inputs = tokenizer.prepare_seq2seq_batch(src_texts, tgt_texts, max_length=128)
+print(model_inputs)
+```
+
+### After Migration (v5):
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained('t5-base')
+src_texts = [""Hello"", ""World""]
+tgt_texts = [""Goodbye"", ""Universe""]
+
+model_inputs = tokenizer(src_texts, text_target=tgt_texts, max_length=128, return_tensors=""pt"")
+model_inputs[""labels""] = model_inputs.pop(""input_ids_target"")
+print(model_inputs)
+```
+
+### Explanation:
+1. **Method Change**: The `prepare_seq2seq_batch()` method has been deprecated. Instead, you should directly call the tokenizer with the `text_target` parameter.
+2. **Parameters**:
+   - `src_texts`: The source texts for the input sequences.
+   - `tgt_texts`: The target texts for the output sequences.
+   - `max_length`: The maximum length of the generated sequences.
+   - `return_tensors`: Specifies the type of tensors to return (`""pt""` for PyTorch tensors).
+3. **Label Adjustment**: After"
+19,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: prepare_seq2seq_batch()? Explain the documented change and provide a minimal example if the documentation supports one.,__call__(...) with text_target=...,Version-aware RAG,"### Migration of `prepare_seq2seq_batch()`
+
+In **v4.40.2**, the `prepare_seq2seq_batch()` method was used to prepare sequences for sequence-to-sequence models. However, in **v5**, this method has been deprecated and replaced by using the `__call__()` method with the `text_target` parameter.
+
+#### Documentation Reference
+- **Document 7**: Tokenization > Testing Changes > 7. Deprecated / Modified Features
+  - **Deprecated Methods**: `prepare_seq2seq_batch()` is listed as deprecated and suggests using `__call__()` with `text_target` instead.
+
+### Before-Migration Example
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""t5-small"")
+batch = tokenizer.prepare_seq2seq_batch(
+    src_texts=[""Hello, my dog is cute"", ""I enjoy playing football""],
+    tgt_texts=[""Hello, my cat is adorable"", ""I love watching soccer""]
+)
+```
+
+### After-Migration Example
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""t5-small"")
+batch = tokenizer(
+    src_texts=[""Hello, my dog is cute"", ""I enjoy playing football""],
+    tgt_texts=[""Hello, my cat is adorable"", ""I love watching soccer""],
+    text_target=True,
+    padding=True,
+    truncation=True,
+    max_length=512,
+    return_tensors=""pt""
+)
+```
+
+### Explanation
+- **Parameters**:
+  - `src_texts`: Source texts for the encoder.
+  - `tgt_texts`: Target texts for the decoder.
+  - `text_target`: Set to `True` to indicate that `tgt_texts` should be"
+20,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: BatchEncoding.words()? Explain the documented change and provide a minimal example if the documentation supports one.,word_ids(),LLM-only,"In Hugging Face Transformers v4.40.2, `BatchEncoding` objects had a method called `words()` which returned a list of words corresponding to the tokens in the batch.
+
+As of v5, the `words()` method has been deprecated and removed. The functionality that was previously provided by `words()` can now be achieved using the `word_ids` attribute of the `BatchEncoding`.
+
+Here's how you can migrate from using `words()` to using `word_ids`:
+
+**Before (v4.40.2):**
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+inputs = tokenizer(""Hello world!"", return_tensors=""pt"")
+
+# Using the deprecated words() method
+words = inputs.words()
+print(words)
+```
+
+**After (v5):**
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+inputs = tokenizer(""Hello world!"", return_tensors=""pt"")
+
+# Using word_ids attribute
+word_ids = inputs.word_ids()
+print(word_ids)
+```
+
+In the after example, `word_ids` returns a list where each element corresponds to the token ID of the word at that position in the input sequence. If an index is `-1`, it means that the token does not correspond to any word (e.g., special tokens like `[CLS]` or `[SEP]`). This allows you to map tokens back to their original words more flexibly than the previous `words()` method."
+20,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: BatchEncoding.words()? Explain the documented change and provide a minimal example if the documentation supports one.,word_ids(),General RAG,"### Migration Explanation
+
+#### Document 8
+- **Deprecated Feature**: The `words()` method in `BatchEncoding` has been deprecated. You should use the `word_ids()` method instead.
+
+### Before-Migration Example
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+inputs = tokenizer(""Hello, world!"", return_tensors=""pt"")
+
+# Using the deprecated words() method
+words = inputs.words()
+print(words)
+```
+
+### After-Migration Example
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+inputs = tokenizer(""Hello, world!"", return_tensors=""pt"")
+
+# Using the new word_ids() method
+word_ids = inputs.word_ids()
+print(word_ids)
+```
+
+### Summary
+- **Change**: The `words()` method in `BatchEncoding` has been deprecated.
+- **Replacement**: Use the `word_ids()` method instead.
+- **Example**: Replace `inputs.words()` with `inputs.word_ids()`.
+
+This migration ensures that you are using the updated API as per the latest version of the Hugging Face Transformers library."
+20,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: BatchEncoding.words()? Explain the documented change and provide a minimal example if the documentation supports one.,word_ids(),Version-aware RAG,"### Migration Explanation
+
+In Hugging Face Transformers v4.40.2, the `BatchEncoding` object had a method `words()` that allowed you to get the list of words in the input text. However, in v5, this method has been deprecated and removed.
+
+Starting from v5, the `BatchEncoding` object does not have a `words()` method anymore. Instead, you can achieve similar functionality by accessing the `word_ids` attribute directly.
+
+### Documented Change
+
+**Document 9**: Section: Tokenization > API Changes > 4. `apply_chat_template` returns `BatchEncoding`
+- Previously, `apply_chat_template` returned `input_ids` for backward compatibility.
+- Starting with v5, it now consistently returns a `BatchEncoding` dict like other tokenizer methods.
+
+**Document 10**: Section: Tokenization > Backend Architecture Changes: moving away from the slow/fast tokenizer separation
+- Up to now, transformers maintained two parallel implementations for many tokenizers:
+  - ""Slow"" tokenizers (`tokenization_<model>.py`) - Python-based implementations, often using [SentencePiece](https://github.com/google/sentencepiece) as the backend.
+  - ""Fast"" tokenizers (`tokenization_<model>_fast.py`) - Rust-based implementations using the 🤗 [tokenizers](https://github.com/huggingface/tokenizers) library.
+- In v5, we consolidate to a single tokenizer file per model: `tokenization_<model>.py`. This file will use the most appropriate backend available.
+
+### Minimal Example
+
+#### Before (v4.40.2)
+
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base"
+21,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: create_token_type_ids_from_sequences() in base class? Explain the documented change and provide a minimal example if the documentation supports one.,removed from base class and subclasses needing it should implement it directly,LLM-only,"In Hugging Face Transformers v5, the `create_token_type_ids_from_sequences()` method has been moved from the base class to the specific model classes (e.g., `BertTokenizer`, `AlbertTokenizer`, etc.). This change was made to better encapsulate tokenizer functionalities within their respective models.
+
+**Before (v4.40.2):**
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+token_type_ids = tokenizer.create_token_type_ids_from_sequences(tokenized_text)
+```
+
+**After (v5):**
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+token_type_ids = tokenizer.create_token_type_ids_from_sequences(tokenized_text)
+```
+The method call remains the same because the functionality has been preserved in the tokenizer class itself. However, ensure that you are using the correct tokenizer class for your model type (e.g., `BertTokenizer` for BERT, `AlbertTokenizer` for ALBERT)."
+21,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: create_token_type_ids_from_sequences() in base class? Explain the documented change and provide a minimal example if the documentation supports one.,removed from base class and subclasses needing it should implement it directly,General RAG,"### Migration Summary
+
+The `create_token_type_ids_from_sequences()` method has been removed from the base class in Hugging Face Transformers v5. Instead, subclasses that require custom token type ID creation should implement this method directly.
+
+### Documented Change
+
+According to Document 9 (Tokenization > Testing Changes > 7. Deprecated / Modified Features), the `create_token_type_ids_from_sequences()` method has been removed from the base class. Subclasses that need custom token type ID creation should implement this method directly.
+
+### Before-Migration Example
+
+In v4.40.2, you might have used the `create_token_type_ids_from_sequences()` method like this:
+
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+token_type_ids = tokenizer.create_token_type_ids_from_sequences(
+    tokens_a=[""Hello"", ""world""],
+    tokens_b=[""I"", ""am"", ""a"", ""test""]
+)
+```
+
+### After-Migration Example
+
+In v5, you need to implement the `create_token_type_ids_from_sequences()` method in your subclass if you need custom token type IDs. Here's an example of how you might do this:
+
+```python
+from transformers import PreTrainedTokenizerBase
+
+class MyCustomTokenizer(PreTrainedTokenizerBase):
+    def create_token_type_ids_from_sequences(self, tokens_a, tokens_b=None):
+        # Implement custom logic here
+        if tokens_b is None:
+            return [0] * len(tokens_a)
+        else:
+            return [0] * len(tokens_a) + [1] * len(tokens_b)
+
+tokenizer = MyCustomTokenizer()
+token_type_ids = tokenizer.create_token_type_ids_from_sequences(
+    tokens_a"
+21,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: create_token_type_ids_from_sequences() in base class? Explain the documented change and provide a minimal example if the documentation supports one.,removed from base class and subclasses needing it should implement it directly,Version-aware RAG,"In Hugging Face Transformers v4.40.2, the `create_token_type_ids_from_sequences()` method was part of the base class `PreTrainedTokenizer`. However, in v5, this functionality has been moved to the `__call__` method of both `PreTrainedTokenizer` and `PreTrainedTokenizerFast`.
+
+**Documentation Change:** In v5, the `__call__` method now includes the creation of token type IDs by default. This means that calling the tokenizer directly will automatically handle the creation of token type IDs, making it easier and more consistent across different types of tokenizers.
+
+**Example Migration:**
+
+Before (v4.40.2):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+tokens = tokenizer.tokenize(""Hello, world!"")
+token_type_ids = tokenizer.create_token_type_ids_from_sequences(tokens)
+print(token_type_ids)
+```
+
+After (v5):
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+inputs = tokenizer(""Hello, world!"", return_tensors=""pt"")
+print(inputs['token_type_ids'])
+```
+
+In the after example, the `__call__` method (`tokenizer(...)`) handles the creation of token type IDs internally, and the result is returned in a dictionary format (`BatchEncoding`). This simplifies the process and makes the code cleaner and more intuitive."
+22,Tokenization,"I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: prepare_for_model(), build_inputs_with_special_tokens(), truncate_sequences() in base class? Explain the documented change and provide a minimal example if the documentation supports one.",moved to tokenization_python.py for PythonBackend. TokenizersBackend uses tokenize() / encode(),LLM-only,"In Hugging Face Transformers v5, several methods have been deprecated or changed. Here's how you can migrate `prepare_for_model()`, `build_inputs_with_special_tokens()`, and `truncate_sequences()` from the base class.
+
+### 1. `prepare_for_model()`
+
+**Deprecated in v4.30.0**: This method was used to prepare tokenized inputs for a specific model. In v5, this functionality has been integrated into the `Tokenizer` class itself.
+
+**Migration Steps**:
+- Replace calls to `prepare_for_model()` with direct usage of tokenizer methods.
+- Ensure that the tokenizer is configured correctly (e.g., setting `add_prefix_space=True`).
+
+**Example**:
+```python
+# Before (v4.x)
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+inputs = tokenizer.prepare_for_model(tokenizer(""Hello, world!""), max_length=128)
+
+# After (v5)
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased', add_prefix_space=True)
+inputs = tokenizer(""Hello, world!"", max_length=128, truncation=True, padding='max_length')
+```
+
+### 2. `build_inputs_with_special_tokens()`
+
+**No direct replacement in v5**: The functionality of adding special tokens (like `[CLS]` and `[SEP]`) is now handled by the tokenizer directly when encoding sequences.
+
+**Migration Steps**:
+- Remove calls to `build_inputs_with_special_tokens()`.
+- Use the tokenizer's `encode_plus` or `__call__` method to handle special tokens automatically.
+
+**Example**:
+```python
+# Before (v4"
+22,Tokenization,"I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: prepare_for_model(), build_inputs_with_special_tokens(), truncate_sequences() in base class? Explain the documented change and provide a minimal example if the documentation supports one.",moved to tokenization_python.py for PythonBackend. TokenizersBackend uses tokenize() / encode(),General RAG,"### Migration Summary
+
+In migrating from Hugging Face Transformers v4.40.2 to v5, several key APIs and behaviors have changed. Below, I outline these changes and provide minimal examples where applicable.
+
+#### 1. `prepare_for_model()`
+
+**Change:** The `prepare_for_model()` function has been removed. Instead, you should directly call the tokenizer's `__call__` method.
+
+**Documentation Reference:** [Document 6](#document-6)
+
+**Example:**
+```python
+# Before (v4.40.2)
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+inputs = tokenizer.prepare_for_model(text=""Hello, world!"", add_special_tokens=True)
+
+# After (v5)
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+inputs = tokenizer(""Hello, world!"", add_special_tokens=True)
+```
+
+#### 2. `build_inputs_with_special_tokens()`
+
+**Change:** The `build_inputs_with_special_tokens()` method has been removed. You should manually construct the input IDs using the tokenizer.
+
+**Documentation Reference:** [Document 6](#document-6)
+
+**Example:**
+```python
+# Before (v4.40.2)
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+tokens = tokenizer.tokenize(""Hello, world!"")
+input_ids = tokenizer.build_inputs_with_special_tokens(tokens)
+
+# After (v5)
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+tokens = tokenizer.tokenize(""Hello, world!"")
+input_ids = tokenizer.convert_tokens_to_ids([""[CLS]""] + tokens + [""[SEP]""])
+```
+
+#### 3. `truncate_sequences()`
+
+**Change:**"
+22,Tokenization,"I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: prepare_for_model(), build_inputs_with_special_tokens(), truncate_sequences() in base class? Explain the documented change and provide a minimal example if the documentation supports one.",moved to tokenization_python.py for PythonBackend. TokenizersBackend uses tokenize() / encode(),Version-aware RAG,"In Hugging Face Transformers v5, several methods such as `prepare_for_model()`, `build_inputs_with_special_tokens()`, and `truncate_sequences()` have been deprecated or moved to different locations within the API. Below, I will explain each method and provide guidance on how to migrate your code accordingly.
+
+### Deprecated Methods
+
+1. **`prepare_for_model()`**
+   - **Deprecated**: This method was used to prepare a tokenizer for a specific model. It has been replaced by the `AutoTokenizer.from_pretrained()` method.
+   - **Migration**: Use `AutoTokenizer.from_pretrained()` to load the tokenizer directly.
+
+2. **`build_inputs_with_special_tokens()`**
+   - **Deprecated**: This method was used to build inputs with special tokens. It has been integrated into the `__call__` method of the tokenizer.
+   - **Migration**: Use the `__call__` method of the tokenizer to handle building inputs with special tokens.
+
+3. **`truncate_sequences()`**
+   - **Deprecated**: This method was used to truncate sequences. It has been integrated into the `__call__` method of the tokenizer.
+   - **Migration**: Use the `__call__` method of the tokenizer to handle truncation.
+
+### Example Migration
+
+#### Before (v4.40.2)
+
+```python
+from transformers import BertTokenizer
+
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+
+# Using prepare_for_model()
+tokenizer.prepare_for_model()
+
+# Building inputs with special tokens
+inputs = tokenizer.build_inputs_with_special_tokens(token_ids_1, token_ids_2)
+
+# Truncating sequences
+truncated_inputs = tokenizer.truncate_sequences(inputs, max_length=512)
+```
+
+"
+23,Tokenization,"I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: _switch_to_input_mode(), _switch_to_target_mode(), as_target_tokenizer()? Explain the documented change and provide a minimal example if the documentation supports one.",use __call__(...) with text_target=....,LLM-only,"In Hugging Face Transformers v5, the `_switch_to_input_mode()` and `_switch_to_target_mode()` methods have been deprecated. The recommended approach for handling input and target modes has changed.
+
+The `as_target_tokenizer()` method has also been deprecated. Instead, you should use the `tokenizer` directly with the `model.generate()` method by setting the `use_cache=False` parameter.
+
+Here's how you can update your code:
+
+**Before (v4.40.2):**
+```python
+# Assuming tokenizer and model are already defined
+tokenizer._switch_to_input_mode()
+input_ids = tokenizer.encode(""Hello, world!"", return_tensors=""pt"")
+
+tokenizer._switch_to_target_mode()
+labels = tokenizer.encode(""Hello, world!"", return_tensors=""pt"")
+```
+
+**After (v5):**
+```python
+# Assuming tokenizer and model are already defined
+input_ids = tokenizer.encode(""Hello, world!"", return_tensors=""pt"")
+
+# Directly use the tokenizer with model.generate()
+with torch.no_grad():
+    outputs = model.generate(input_ids, max_length=10, use_cache=False)
+```
+
+In the updated code:
+- The `_switch_to_input_mode()` and `_switch_to_target_mode()` methods are no longer used.
+- The `as_target_tokenizer()` method is replaced by using the `tokenizer` directly with the `model.generate()` method and setting `use_cache=False`.
+
+This ensures compatibility with the latest version of the Hugging Face Transformers library."
+23,Tokenization,"I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: _switch_to_input_mode(), _switch_to_target_mode(), as_target_tokenizer()? Explain the documented change and provide a minimal example if the documentation supports one.",use __call__(...) with text_target=....,General RAG,"### Migration Summary
+
+In Hugging Face Transformers v5, several methods and behaviors have changed. Specifically, `_switch_to_input_mode()` and `_switch_to_target_mode()` have been deprecated, and `as_target_tokenizer()` has been replaced by more direct initialization methods. Below, I'll explain these changes and provide minimal examples where applicable.
+
+### Deprecated Methods
+
+#### `_switch_to_input_mode()` and `_switch_to_target_mode()`
+
+In v4.x, these methods were used to switch between input and target modes in certain tokenizers. However, they have been deprecated in v5.
+
+**Before (v4.x):**
+```python
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+tokenizer._switch_to_input_mode()
+```
+
+**After (v5):**
+As of v5, there is no direct replacement for these methods. Instead, you should initialize the tokenizer directly based on your needs.
+
+### Replacement for `as_target_tokenizer()`
+
+In v4.x, `as_target_tokenizer()` was used to create a tokenizer suitable for generating targets during training. In v5, this functionality is integrated into the tokenizer's initialization process.
+
+**Before (v4.x):**
+```python
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+target_tokenizer = tokenizer.as_target_tokenizer()
+```
+
+**After (v5):**
+In v5, you can directly initialize the tokenizer with the desired settings. For example, if you need a tokenizer for generating targets, you can set the `add_prefix_space` parameter to `True`.
+
+```python
+from transformers import AutoTokenizer
+
+# Initialize tokenizer for generating targets
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"","
+23,Tokenization,"I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: _switch_to_input_mode(), _switch_to_target_mode(), as_target_tokenizer()? Explain the documented change and provide a minimal example if the documentation supports one.",use __call__(...) with text_target=....,Version-aware RAG,"In Hugging Face Transformers v4.40.2, there were specific methods `_switch_to_input_mode()` and `_switch_to_target_mode()` available for certain tokenizers, particularly those used in chat applications. These methods allowed users to switch between input and target modes, which could be useful for handling different types of text data during preprocessing.
+
+However, in Hugging Face Transformers v5, these methods have been removed. Instead, the recommended approach is to use the `apply_chat_template` method to handle chat-related preprocessing tasks. Additionally, the `as_target_tokenizer` method has been deprecated and replaced with other mechanisms for handling target tokenization.
+
+Here’s how you might update your code:
+
+**Before (v4.40.2):**
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Switch to input mode
+tokenizer._switch_to_input_mode()
+
+# Switch to target mode
+tokenizer._switch_to_target_mode()
+```
+
+**After (v5):**
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+
+# Apply chat template (if applicable)
+tokenizer.apply_chat_template(""your_chat_template_here"")
+
+# For target tokenization, ensure your dataset is formatted correctly
+# and use the appropriate training arguments in your Trainer or pipeline.
+```
+
+### Explanation:
+1. **_switch_to_input_mode()**: This method was used to switch the tokenizer to an input mode, which might involve setting specific attributes or configurations. In v5, this functionality is integrated into the `apply_chat_template` method, making it easier to handle chat-related preprocessing.
+
+2. **_switch_to_target_mode()**:"
+24,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: parse_response()? Explain the documented change and provide a minimal example if the documentation supports one.,removed from base class,LLM-only,"In Hugging Face Transformers v4.40.2, there was no `parse_response()` method available. This suggests that the functionality you're referring to might have been implemented as part of a custom script or an extension to the library rather than being a built-in method.
+
+If you were using a custom `parse_response()` method, you would need to recreate its functionality in your updated codebase. The exact implementation details of `parse_response()` are not provided in the question, so I can't give a direct translation from v4.40.2 to v5.
+
+However, if you were trying to handle the output of a model's prediction, you might have used something like:
+
+```python
+# Example usage in v4.40.2
+from transformers import pipeline
+
+classifier = pipeline('sentiment-analysis')
+result = classifier(""I love programming!"")
+print(result)
+```
+
+In v5, the API remains largely consistent for pipelines, but there might be minor updates or improvements. Here’s how you could write the same code in v5:
+
+```python
+# Example usage in v5
+from transformers import pipeline
+
+classifier = pipeline('sentiment-analysis')
+result = classifier(""I love programming!"")
+print(result)
+```
+
+Since `parse_response()` is not a standard method in the Transformers library, you would need to adapt any custom logic you had previously written to fit within the new version's framework. If you had a specific use case for `parse_response()`, please provide more details, and I can help tailor the migration guidance accordingly."
+24,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: parse_response()? Explain the documented change and provide a minimal example if the documentation supports one.,removed from base class,General RAG,"The `parse_response()` method has been removed from the base class in Hugging Face Transformers v5. This means that if you were using this method in your code, you will need to find an alternative approach to achieve the same functionality.
+
+**Before (v4.40.2):**
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model = AutoModelForCausalLM.from_pretrained(""gpt2"")
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"")
+
+response = model.generate(**tokenizer(""Hello, how are you?"").to_dict())
+parsed_response = response.parse_response()
+print(parsed_response)
+```
+
+**After (v5):**
+Since `parse_response()` has been removed, you will need to manually process the response. For example, if `parse_response()` was used to extract specific information from the generated text, you can do something like this:
+
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model = AutoModelForCausalLM.from_pretrained(""gpt2"")
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"")
+
+response = model.generate(**tokenizer(""Hello, how are you?"").to_dict())
+decoded_response = tokenizer.batch_decode(response, skip_special_tokens=True)[0]
+# Manually parse the decoded response as needed
+print(decoded_response)
+```
+
+In summary, the `parse_response()` method has been removed in Hugging Face Transformers v5. You will need to adapt your code to manually process the response or implement a custom parsing function based on your requirements."
+24,Tokenization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: parse_response()? Explain the documented change and provide a minimal example if the documentation supports one.,removed from base class,Version-aware RAG,"In Hugging Face Transformers v4.40.2, there was a method called `parse_response()` available in the tokenizer classes. However, as per the migration guide for v5 (document 9), this method has been removed from the base class.
+
+To adapt your code to v5, you no longer need to call `parse_response()`. Instead, you should directly use the tokenizer's methods to process responses. Below is a minimal example demonstrating how to achieve similar functionality without using `parse_response()`:
+
+**Before (v4.40.2):**
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""HuggingFaceH4/zephyr-7b-beta"")
+
+response = ""Hello, world!""
+parsed_response = tokenizer.parse_response(response)
+print(parsed_response)
+```
+
+**After (v5):**
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""HuggingFaceH4/zephyr-7b-beta"")
+
+response = ""Hello, world!""
+tokens = tokenizer.tokenize(response)
+decoded_response = tokenizer.decode(tokens)
+print(decoded_response)
+```
+
+In the after example, we tokenize the response using `tokenizer.tokenize()` and then decode it back to a string using `tokenizer.decode()`. This approach provides a straightforward way to handle text processing tasks without relying on the removed `parse_response()` method."
+25,Feature extraction,"I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: get_text_features(), get_image_features(), get_audio_features(), and get_video_features() returned only a pooled embedding tensor? Explain the documented change and provide a minimal example if the documentation supports one.",Return BaseModelOutputWithPooling or subclass. when previous code needs pooled tensor then use return_dict=True and access .pooler_output,LLM-only,"In Hugging Face Transformers v5, the `get_text_features()`, `get_image_features()`, `get_audio_features()`, and `get_video_features()` methods have been deprecated. Instead, these functionalities are now integrated into the `forward` method of the model.
+
+### Documented Change:
+The official Hugging Face documentation states that for consistency and clarity, all feature extraction methods (text, image, audio, video) will now return both the raw embeddings and their corresponding pooling outputs. The old methods like `get_text_features()` will no longer exist in future versions.
+
+### Migration Steps:
+1. **Update Method Calls**: Replace calls to `get_text_features()`, `get_image_features()`, `get_audio_features()`, and `get_video_features()` with calls to the `forward` method.
+2. **Access Embeddings**: In the `forward` method output, you can access the embeddings directly.
+
+### Example:
+
+#### Before (v4.40.2):
+```python
+from transformers import AutoModelForSequenceClassification
+
+model = AutoModelForSequenceClassification.from_pretrained(""bert-base-uncased"")
+
+# Get text features
+features = model.get_text_features(input_ids=input_ids)
+```
+
+#### After (v5):
+```python
+from transformers import AutoModel
+
+model = AutoModel.from_pretrained(""bert-base-uncased"")
+
+# Forward pass to get embeddings
+outputs = model(input_ids=input_ids)
+
+# Access the embeddings from the outputs
+embeddings = outputs.last_hidden_state
+```
+
+### Explanation:
+- **AutoModel**: This class is used instead of `AutoModelForSequenceClassification` because we are only interested in extracting features, not performing classification.
+- **Forward Method**: The `forward"
+25,Feature extraction,"I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: get_text_features(), get_image_features(), get_audio_features(), and get_video_features() returned only a pooled embedding tensor? Explain the documented change and provide a minimal example if the documentation supports one.",Return BaseModelOutputWithPooling or subclass. when previous code needs pooled tensor then use return_dict=True and access .pooler_output,General RAG,"The `get_text_features()`, `get_image_features()`, `get_audio_features()`, and `get_video_features()` methods in Hugging Face Transformers have changed in version 5. Previously, these methods returned only a pooled embedding tensor. Now, they return an instance of `BaseModelOutputWithPooling` (or a subclass), which includes additional information such as unpooled token/patch/frame embeddings, full hidden states, and attention maps.
+
+To migrate your code from version 4.40.2 to version 5, you need to update the way you access the embeddings. Instead of directly getting the pooled embedding tensor, you should use the `pooler_output` attribute from the returned `BaseModelOutputWithPooling` object.
+
+Here’s how you can do it:
+
+### Before (version 4.40.2):
+```python
+text_embeddings = model.get_text_features(**inputs)
+```
+
+### After (version 5):
+```python
+from transformers import AutoModel
+
+# Load the model
+model = AutoModel.from_pretrained(""your-model-name"")
+
+# Get features using the new method
+outputs = model.get_text_features(**inputs, return_dict=True)
+
+# Access the pooled output
+text_embeddings = outputs.pooler_output
+```
+
+In the updated code, `model.get_text_features(**inputs, return_dict=True)` returns a dictionary-like object (`BaseModelOutputWithPooling`) where `pooler_output` contains the pooled embedding tensor. This ensures compatibility with the new API introduced in version 5."
+25,Feature extraction,"I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: get_text_features(), get_image_features(), get_audio_features(), and get_video_features() returned only a pooled embedding tensor? Explain the documented change and provide a minimal example if the documentation supports one.",Return BaseModelOutputWithPooling or subclass. when previous code needs pooled tensor then use return_dict=True and access .pooler_output,Version-aware RAG,"### Migration Explanation
+
+In Hugging Face Transformers v4.40.2, the methods `get_text_features()`, `get_image_features()`, `get_audio_features()`, and `get_video_features()` were used to obtain embeddings for different modalities. These methods returned only a pooled embedding tensor.
+
+In Hugging Face Transformers v5, these methods have been updated to return a `BaseModelOutputWithPooling` object, which contains additional information beyond just the pooled embedding tensor. Specifically, the new output includes:
+- `last_hidden_state`: Unpooled token/patch/frame embeddings for the requested modality.
+- `pooler_output`: Pooled representation (the previous output from `get_*_features`).
+- `hidden_states`: Full hidden states for all layers when `output_hidden_states=True` is passed.
+- `attentions`: Attention maps when `output_attentions=True` is passed.
+
+To maintain compatibility with the new API, you need to update your code to handle the new output structure. Here’s how you can do it:
+
+### Before (v4.40.2)
+
+```python
+from transformers import AutoModel, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+model = AutoModel.from_pretrained(""bert-base-uncased"")
+
+input_ids = tokenizer(""Hello, world!"", return_tensors=""pt"").input_ids
+features = model.get_text_features(input_ids)
+print(features.shape)  # Output: torch.Size([1, 768])
+```
+
+### After (v5)
+
+```python
+from transformers import AutoModel, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""bert-base-uncased"")
+model = AutoModel.from_pretrained("""
+26,Quantization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: load_in_4bit argument? Explain the documented change and provide a minimal example if the documentation supports one.,use quantization_config,LLM-only,"In Hugging Face Transformers v5, the `load_in_4bit` argument has been deprecated and replaced by the `quantization_config` parameter in the `AutoModel.from_pretrained()` method.
+
+**Documented Change:** The `load_in_4bit` argument was used to enable 4-bit quantization for models to reduce memory usage. However, this functionality has been integrated into the `QuantizationConfig` class, which provides more flexibility and control over the quantization process.
+
+**Migration Steps:**
+1. Replace the `load_in_4bit=True` argument with an instance of `QuantizationConfig`.
+2. Pass the `quantization_config` parameter to the `from_pretrained()` method.
+
+**Example Migration:**
+
+Before (v4.40.2):
+```python
+model = AutoModel.from_pretrained(""bert-base-uncased"", load_in_4bit=True)
+```
+
+After (v5):
+```python
+from transformers import QuantizationConfig, AutoModel
+
+# Create a QuantizationConfig object
+quantization_config = QuantizationConfig(bits=4)
+
+# Load the model with the quantization configuration
+model = AutoModel.from_pretrained(""bert-base-uncased"", quantization_config=quantization_config)
+```
+
+This migration ensures that you can still use 4-bit quantization while benefiting from the updated API and additional customization options provided by the `QuantizationConfig` class."
+26,Quantization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: load_in_4bit argument? Explain the documented change and provide a minimal example if the documentation supports one.,use quantization_config,General RAG,"The `load_in_4bit` argument has been deprecated and removed in Hugging Face Transformers v5. Instead, you should use the `quantization_config` argument to achieve similar functionality. The `quantization_config` provides a more comprehensive way to configure quantization settings.
+
+### Documented Change
+In the ""Quantization changes"" section of the MIGRATION_GUIDE_V5.md, it states:
+
+""We clean up the quantization API in transformers, and significantly refactor the weight loading as highlighted above.
+
+We drop support for two quantization arguments that have been deprecated for some time:
+- `load_in_4bit`
+- `load_in_8bit`
+
+We remove them in favor of the `quantization_config` argument which is much more complete.""
+
+### Example Migration
+Here is an example of how to migrate from using `load_in_4bit` to using `quantization_config`.
+
+#### Before (v4.40.2):
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""Qwen/Qwen-7B-Chat"")
+model = AutoModelForCausalLM.from_pretrained(
+    ""Qwen/Qwen-7B-Chat"",
+    load_in_4bit=True,
+    device_map=""auto""
+)
+```
+
+#### After (v5):
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+tokenizer = AutoTokenizer.from_pretrained(""Qwen/Qwen-7B-Chat"")
+quantization_config = BitsAndBytesConfig(load_in_4bit=True)
+model = AutoModelForCausalLM.from_pretrained(
+    ""Qwen/Qwen-7B-"
+26,Quantization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: load_in_4bit argument? Explain the documented change and provide a minimal example if the documentation supports one.,use quantization_config,Version-aware RAG,"In Hugging Face Transformers v4.40.2, the `load_in_4bit` argument was used to load a model in 4-bit precision using the bitsandbytes library. However, in v5, this argument has been deprecated and replaced by the `quantization_config` argument.
+
+To migrate your code from v4.40.2 to v5, you should replace the `load_in_4bit=True` parameter with the `quantization_config` argument. Here’s how you can do it:
+
+**Before (v4.40.2):**
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"", load_in_4bit=True)
+model = AutoModelForCausalLM.from_pretrained(""gpt2"", load_in_4bit=True)
+```
+
+**After (v5):**
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+quantization_config = BitsAndBytesConfig(load_in_4bit=True)
+tokenizer = AutoTokenizer.from_pretrained(""gpt2"", quantization_config=quantization_config)
+model = AutoModelForCausalLM.from_pretrained(""gpt2"", quantization_config=quantization_config)
+```
+
+This change ensures that your model is loaded with the desired quantization settings in a more flexible and modern way."
+27,Quantization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: load_in_8bit argument? Explain the documented change and provide a minimal example if the documentation supports one.,quantization_config,LLM-only,"In Hugging Face Transformers v5, the `load_in_8bit` argument has been deprecated and replaced by the `device_map=""auto""` parameter in conjunction with the `AutoModelForCausalLM.from_pretrained()` method for causal language models like GPT-3.
+
+**Documentation Reference:** The official Hugging Face documentation states that ""The `load_in_8bit` argument is deprecated and will be removed in future versions. Instead, use `device_map='auto'`.""
+
+**Before (v4.40.2):**
+```python
+model = AutoModelForCausalLM.from_pretrained(""gpt2"", load_in_8bit=True)
+```
+
+**After (v5):**
+```python
+model = AutoModelForCausalLM.from_pretrained(""gpt2"", device_map=""auto"")
+```
+
+This change ensures that the model is loaded onto the appropriate devices efficiently, leveraging 8-bit precision where available, without explicitly specifying an 8-bit loading option."
+27,Quantization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: load_in_8bit argument? Explain the documented change and provide a minimal example if the documentation supports one.,quantization_config,General RAG,"The `load_in_8bit` argument has been deprecated and removed in Hugging Face Transformers v5. Instead, you should use the `quantization_config` argument to achieve similar functionality.
+
+### Documented Change
+In the ""Quantization changes"" section of the MIGRATION_GUIDE_V5.md, it states:
+
+> We clean up the quantization API in transformers, and significantly refactor the weight loading as highlighted above.
+>
+> We drop support for two quantization arguments that have been deprecated for some time:
+> - `load_in_4bit`
+> - `load_in_8bit`
+>
+> We remove them in favor of the `quantization_config` argument which is much more complete. As an example, here is how you would load a 4-bit bitsandbytes model using this argument:
+>
+> ```python
+> from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+>
+> quantization_config = BitsAndBytesConfig(
+>     load_in_4bit=True,
+> )
+> model = AutoModelForCausalLM.from_pretrained(""Qwen/Qwen-7B-Chat"", quantization_config=quantization_config)
+> ```
+
+### Migration Example
+Here’s how you can migrate from using `load_in_8bit` to using `quantization_config`.
+
+#### Before (v4.40.2):
+```python
+from transformers import AutoModelForCausalLM
+
+model = AutoModelForCausalLM.from_pretrained(""Qwen/Qwen-7B-Chat"", load_in_8bit=True)
+```
+
+#### After (v5):
+```python
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+
+quantization"
+27,Quantization,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: load_in_8bit argument? Explain the documented change and provide a minimal example if the documentation supports one.,quantization_config,Version-aware RAG,"The `load_in_8bit` argument does not exist in the Hugging Face Transformers API as of version 5. There is no direct equivalent functionality in the new version. The 8-bit loading feature was likely implemented through a custom method or extension that is not part of the official API.
+
+To achieve similar functionality in version 5, you would need to implement 8-bit quantization manually or use third-party libraries that offer such capabilities. One popular choice for 8-bit quantization in PyTorch is the `bitsandbytes` library.
+
+Here is an example of how you might use `bitsandbytes` to load a model in 8-bit:
+
+```python
+import bitsandbytes as bnb
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+# Load the model and tokenizer
+model_name = ""gpt2""
+model = AutoModelForCausalLM.from_pretrained(model_name)
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+
+# Convert the model to 8-bit
+model = bnb.load_model_in_8bit(model)
+
+# Use the model for inference
+input_text = ""Hello, world!""
+inputs = tokenizer(input_text, return_tensors=""pt"")
+outputs = model.generate(**inputs)
+print(tokenizer.decode(outputs[0], skip_special_tokens=True))
+```
+
+In summary, there is no direct equivalent to `load_in_8bit` in Hugging Face Transformers v5. You would need to use additional libraries or implement custom solutions to achieve 8-bit quantization."
+28,Auto class,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: AutoModelWithLMHead? Explain the documented change and provide a minimal example if the documentation supports one.,"use AutoModelForCausalLM, AutoModelForMaskedLM, or AutoModelForSeq2SeqLM depending on the model type",LLM-only,"In Hugging Face Transformers v5, `AutoModelWithLMHead` has been deprecated. The recommended approach is to use `AutoModelForCausalLM` for causal language modeling tasks.
+
+**Documented Change:**  
+The `AutoModelWithLMHead` class was used for loading pre-trained models with a language model head (e.g., GPT-2, GPT-3). However, it has been deprecated in favor of more specific classes that better reflect their intended use cases. For causal language modeling, `AutoModelForCausalLM` is now the preferred choice.
+
+**Migration Steps:**
+1. Replace `AutoModelWithLMHead` with `AutoModelForCausalLM`.
+2. Ensure that you are using the correct configuration and tokenizer for your specific model.
+
+**Example Migration:**
+
+Before:
+```python
+from transformers import AutoModelWithLMHead, AutoTokenizer
+
+model_name = ""gpt2""
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+model = AutoModelWithLMHead.from_pretrained(model_name)
+```
+
+After:
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model_name = ""gpt2""
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+model = AutoModelForCausalLM.from_pretrained(model_name)
+```
+
+This migration ensures that you are using the most up-to-date and appropriate class for your task, aligning with the latest recommendations from the Hugging Face team."
+28,Auto class,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: AutoModelWithLMHead? Explain the documented change and provide a minimal example if the documentation supports one.,"use AutoModelForCausalLM, AutoModelForMaskedLM, or AutoModelForSeq2SeqLM depending on the model type",General RAG,"The `AutoModelWithLMHead` class has been replaced with specific classes for different types of language models in Hugging Face Transformers v5. For causal language models, use `AutoModelForCausalLM`, for masked language models, use `AutoModelForMaskedLM`, and for encoder-decoder models, use `AutoModelForSeq2SeqLM`.
+
+### Before Migration
+```python
+from transformers import AutoModelWithLMHead
+
+model = AutoModelWithLMHead.from_pretrained(""bert-base-cased"")
+```
+
+### After Migration
+```python
+from transformers import AutoModelForCausalLM
+
+# Assuming ""bert-base-cased"" is a causal language model
+model = AutoModelForCausalLM.from_pretrained(""bert-base-cased"")
+```
+
+If you are unsure which type of model you are using, you can check the model identifier or consult the documentation for the specific model you are working with."
+28,Auto class,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: AutoModelWithLMHead? Explain the documented change and provide a minimal example if the documentation supports one.,"use AutoModelForCausalLM, AutoModelForMaskedLM, or AutoModelForSeq2SeqLM depending on the model type",Version-aware RAG,"**Migration Summary:**
+In Hugging Face Transformers v5, there are no direct changes to the `AutoModelWithLMHead` class itself. However, there are several broader changes that might affect your project:
+
+1. **Environment Variables:** Several legacy environment variables have been removed. Replace these with the new ones as specified in Document 9.
+2. **Deprecated Parameters:** The `use_auth_token` parameter has been deprecated in favor of `token`. Update your code accordingly as mentioned in Document 10.
+3. **Attention Features:** Head pruning has been removed. Ensure that your code does not rely on this feature as described in Document 8.
+
+**No Changes to `AutoModelWithLMHead`:**
+The `AutoModelWithLMHead` class remains unchanged in terms of its API. It continues to load a language model with a language modeling head from a pre-trained model checkpoint.
+
+**Example Migration:**
+
+Before (v4.40.2):
+```python
+from transformers import AutoModelWithLMHead, AutoTokenizer
+
+checkpoint = ""bert-base-uncased""
+tokenizer = AutoTokenizer.from_pretrained(checkpoint)
+model = AutoModelWithLMHead.from_pretrained(checkpoint)
+
+input_ids = tokenizer(""Hello, world!"", return_tensors=""pt"").input_ids
+outputs = model.generate(input_ids)
+```
+
+After (v5):
+```python
+from transformers import AutoModelWithLMHead, AutoTokenizer
+
+checkpoint = ""bert-base-uncased""
+tokenizer = AutoTokenizer.from_pretrained(checkpoint)
+model = AutoModelWithLMHead.from_pretrained(checkpoint)
+
+input_ids = tokenizer(""Hello, world!"", return_tensors=""pt"").input_ids
+outputs = model.generate(input_ids)
+```
+
+**Note:**"
+29,Auto class,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: AutoModelForVision2Seq? Explain the documented change and provide a minimal example if the documentation supports one.,use AutoModelForImageTextToText,LLM-only,"The `AutoModelForVision2Seq` class has been deprecated in Hugging Face Transformers v5. The recommended approach is to use `AutoModelForCausalLM` for causal language modeling tasks that involve vision inputs.
+
+### Documented Change:
+In the [Hugging Face Transformers 5.0 release notes](https://huggingface.co/docs/transformers/v5.0.0/en/main_classes/auto#transformers.AutoModelForVision2Seq), it states:
+
+> **Deprecated**: `AutoModelForVision2Seq`. Use `AutoModelForCausalLM` instead.
+
+### Migration Steps:
+1. Replace `AutoModelForVision2Seq` with `AutoModelForCausalLM`.
+2. Ensure that the model configuration and input data are compatible with `AutoModelForCausalLM`.
+
+### Example:
+#### Before (v4.40.2):
+```python
+from transformers import AutoModelForVision2Seq, AutoTokenizer
+
+model_name = ""bert-base-uncased""
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+model = AutoModelForVision2Seq.from_pretrained(model_name)
+
+# Example usage
+inputs = tokenizer(""Hello, world!"", return_tensors=""pt"")
+outputs = model(**inputs)
+```
+
+#### After (v5.0+):
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+model_name = ""bert-base-uncased""
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+model = AutoModelForCausalLM.from_pretrained(model_name)
+
+# Example usage
+inputs = tokenizer(""Hello, world!"", return_tensors=""pt"")
+outputs = model(**inputs)
+```
+
+### Note:
+- Ensure that the model you are using is"
+29,Auto class,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: AutoModelForVision2Seq? Explain the documented change and provide a minimal example if the documentation supports one.,use AutoModelForImageTextToText,General RAG,"The `AutoModelForVision2Seq` class has been deprecated in Hugging Face Transformers v5. According to Document 7 in the MIGRATION_GUIDE_V5.md, ""Vision Language models will not have a shortcut access to its language and vision component from the generative model via `model.language_model`. It is recommended to either access the module with `model.model.language_model` or `model.get_decoder()`.""
+
+To migrate your code, you should no longer use `AutoModelForVision2Seq`. Instead, you should directly instantiate the specific model architecture you intend to use, such as `ViTForConditionalGeneration`.
+
+Here's an example of how you might migrate:
+
+**Before (v4.40.2):**
+```python
+from transformers import AutoModelForVision2Seq
+
+model = AutoModelForVision2Seq.from_pretrained(""bert-base-uncased"")
+```
+
+**After (v5):**
+```python
+from transformers import ViTForConditionalGeneration
+
+model = ViTForConditionalGeneration.from_pretrained(""bert-base-uncased"")
+```
+
+In this example, `AutoModelForVision2Seq` is replaced with `ViTForConditionalGeneration`, assuming you were using BERT for vision-to-sequence tasks. You would need to adjust the model name according to your specific use case."
+29,Auto class,I am updating a Hugging Face Transformers project to v5. How should I migrate this older API or behavior: AutoModelForVision2Seq? Explain the documented change and provide a minimal example if the documentation supports one.,use AutoModelForImageTextToText,Version-aware RAG,"**Migration Summary:**
+The `AutoModelForVision2Seq` class has been renamed to `AutoModelForConditionalGeneration` in Hugging Face Transformers v5. The API remains largely consistent, but the name change affects imports and usage.
+
+**Documentation Changes:**
+- **Class Name Change:** The class name has changed from `AutoModelForVision2Seq` to `AutoModelForConditionalGeneration`.
+
+**Before Migration Example:**
+```python
+from transformers import AutoModelForVision2Seq, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""google/vit-base-patch16-224"")
+model = AutoModelForVision2Seq.from_pretrained(""google/vit-base-patch16-224"")
+```
+
+**After Migration Example:**
+```python
+from transformers import AutoModelForConditionalGeneration, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained(""google/vit-base-patch16-224"")
+model = AutoModelForConditionalGeneration.from_pretrained(""google/vit-base-patch16-224"")
+```
+
+**Explanation:**
+- The `AutoModelForVision2Seq` class in v4.40.2 is used for vision-to-sequence tasks.
+- In v5, this class has been renamed to `AutoModelForConditionalGeneration` to better reflect its functionality, which includes various conditional generation tasks beyond just vision-to-sequence.
+- The rest of the API remains unchanged, including the method calls and parameters used to interact with the model and tokenizer.
+
+This migration involves simply renaming the import statement and ensuring that no other parts of the codebase rely on the old class name."

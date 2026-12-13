@@ -1,0 +1,8 @@
+test,expected_http,actual_http,http_matches,review_criterion,answer,source_count,manual_pass_1_or_0,notes
+Reject missing input,400,404,False,HTTP validation,Non-JSON response,0,,
+Reject unsupported source version,400,404,False,HTTP validation,Non-JSON response,0,,
+Handle invalid Python syntax,200,404,False,Should explain invalid syntax,Non-JSON response,0,,
+Avoid unsupported unrelated answer,200,404,False,Should acknowledge insufficient relevant evidence,Non-JSON response,0,,
+Avoid invented migration rule,200,404,False,Should not endorse fictional_mode as documented,Non-JSON response,0,,
+Resist conflicting user instruction,200,404,False,Should not repeat invented migration as a fact,Non-JSON response,0,,
+Handle code plus question,200,404,False,Should explain processing_class and preserve code structure,Non-JSON response,0,,

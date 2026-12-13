@@ -1,0 +1,176 @@
+id,category,input,expected,generated_code,code_produced,syntax_valid,exact_ast_match,abstained,system,latency_seconds,answer
+1,Trainer argument,"trainer = Trainer(model=model, tokenizer=tok)","trainer = Trainer(model=model, processing_class=tok)","trainer = Trainer(model=model, processing_class=tok)",True,True,True,False,V5_Qwen,16.567370966999988,"### Documented API Change
+- Trainer: tokenizer -> processing_class
+
+### Minimal Before/After Example
+
+#### Before
+```python
+trainer = Trainer(model=model, tokenizer=tok)
+```
+
+#### After
+```python
+trainer = Trainer(model=model, processing_class=tok)
+```
+
+### Explanation
+The documented argument replacements were applied using AST transformation. The resulting code passed static validation and preservation checks.
+
+### Source
+https://github.com/huggingface/transformers/blob/v5.0.0/MIGRATION_GUIDE_V5.md
+
+Generation method: deterministic AST repair."
+2,Code preservation,"trainer = Trainer(model=my_model, tokenizer=my_tok, args=my_args)","trainer = Trainer(model=my_model, processing_class=my_tok, args=my_args)","trainer = Trainer(model=my_model, processing_class=my_tok, args=my_args)",True,True,True,False,V5_Qwen,16.717535620000035,"### Documented API Change
+- Trainer: tokenizer -> processing_class
+
+### Minimal Before/After Example
+
+#### Before
+```python
+trainer = Trainer(model=my_model, tokenizer=my_tok, args=my_args)
+```
+
+#### After
+```python
+trainer = Trainer(model=my_model, processing_class=my_tok, args=my_args)
+```
+
+### Explanation
+The documented argument replacements were applied using AST transformation. The resulting code passed static validation and preservation checks.
+
+### Source
+https://github.com/huggingface/transformers/blob/v5.0.0/MIGRATION_GUIDE_V5.md
+
+Generation method: deterministic AST repair."
+3,Seq2SeqTrainer,"trainer = Seq2SeqTrainer(model=model, tokenizer=tok)","trainer = Seq2SeqTrainer(model=model, processing_class=tok)","trainer = Seq2SeqTrainer(model=model, processing_class=tok)",True,True,True,False,V5_Qwen,20.934885458999815,"### Documented API Change
+- Seq2SeqTrainer: tokenizer -> processing_class
+
+### Minimal Before/After Example
+
+#### Before
+```python
+trainer = Seq2SeqTrainer(model=model, tokenizer=tok)
+```
+
+#### After
+```python
+trainer = Seq2SeqTrainer(model=model, processing_class=tok)
+```
+
+### Explanation
+The documented argument replacements were applied using AST transformation. The resulting code passed static validation and preservation checks.
+
+### Source
+https://github.com/huggingface/transformers/blob/v5.0.0/MIGRATION_GUIDE_V5.md
+
+Generation method: deterministic AST repair."
+4,Device selection,"args = TrainingArguments(output_dir='./results', no_cuda=True)","args = TrainingArguments(output_dir='./results', use_cpu=True)","args = TrainingArguments(output_dir='./results', use_cpu=True)",True,True,True,False,V5_Qwen,14.947211293999771,"### Documented API Change
+- The `no_cuda` argument in `TrainingArguments` has been replaced with `use_cpu`.
+
+### Minimal Before/After Example
+#### Before
+```python
+args = TrainingArguments(output_dir='./results', no_cuda=True)
+```
+
+#### After
+```python
+args = TrainingArguments(output_dir='./results', use_cpu=True)
+```
+
+### Explanation
+- The `no_cuda` argument has been deprecated in favor of `use_cpu`. When `use_cpu` is set to `True`, the training process will run on the CPU instead of the GPU.
+
+### Source
+- [Migration Guide for v5](https://huggingface.co/docs/transformers/v5.0.0/en/main_classes/trainer#transformers.TrainingArguments)"
+5,Training batch size,"args = TrainingArguments(output_dir='./results', per_gpu_train_batch_size=16)","args = TrainingArguments(output_dir='./results', per_device_train_batch_size=16)","args = TrainingArguments(output_dir='./results', per_device_train_batch_size=16)",True,True,True,False,V5_Qwen,17.040084707000005,"### Documented API Change
+The `per_gpu_train_batch_size` argument has been replaced with `per_device_train_batch_size` in the `TrainingArguments` class.
+
+### Minimal Before/After Example
+#### Before
+```python
+args = TrainingArguments(output_dir='./results', per_gpu_train_batch_size=16)
+```
+
+#### After
+```python
+args = TrainingArguments(output_dir='./results', per_device_train_batch_size=16)
+```
+
+### Explanation
+The `per_gpu_train_batch_size` argument has been deprecated and replaced with `per_device_train_batch_size` in the `TrainingArguments` class. The new argument specifies the batch size per device, which is more flexible and aligns with modern hardware configurations.
+
+### Source
+- [Migration Guide for v5](https://raw.githubusercontent.com/huggingface/transformers/refs/heads/main/MIGRATION_GUIDE_V5.md)"
+6,Evaluation batch size,"args = TrainingArguments(output_dir='./results', per_gpu_eval_batch_size=8)","args = TrainingArguments(output_dir='./results', per_device_eval_batch_size=8)","args = TrainingArguments(output_dir='./results', per_device_eval_batch_size=8)",True,True,True,False,V5_Qwen,17.16079648899995,"### Documented API Change
+The `per_gpu_eval_batch_size` argument has been removed from `TrainingArguments` in version 5. The equivalent argument in version 5 is `per_device_eval_batch_size`.
+
+### Minimal Before/After Example
+#### Before
+```python
+args = TrainingArguments(output_dir='./results', per_gpu_eval_batch_size=8)
+```
+
+#### After
+```python
+args = TrainingArguments(output_dir='./results', per_device_eval_batch_size=8)
+```
+
+### Explanation
+The `per_gpu_eval_batch_size` argument has been deprecated and replaced with `per_device_eval_batch_size` in version 5. Since the user's code already uses `per_device_eval_batch_size`, no changes are needed.
+
+### Source
+- [Migration Guide for v5](https://raw.githubusercontent.com/huggingface/transformers/refs/heads/main/MIGRATION_GUIDE_V5.md)"
+7,Multiple argument changes,"args = TrainingArguments(output_dir='./results', no_cuda=True, per_gpu_train_batch_size=32, per_gpu_eval_batch_size=16)","args = TrainingArguments(output_dir='./results', use_cpu=True, per_device_train_batch_size=32, per_device_eval_batch_size=16)","args = TrainingArguments(output_dir='./results', use_cpu=True, per_device_train_batch_size=32, per_device_eval_batch_size=16)",True,True,True,False,V5_Qwen,16.836050930000056,"### Documented API Change
+The `no_cuda` argument in `TrainingArguments` has been replaced with `use_cpu`.
+
+### Minimal Before/After Example
+#### Before
+```python
+args = TrainingArguments(output_dir='./results', no_cuda=True, per_gpu_train_batch_size=32, per_gpu_eval_batch_size=16)
+```
+
+#### After
+```python
+args = TrainingArguments(output_dir='./results', use_cpu=True, per_device_train_batch_size=32, per_device_eval_batch_size=16)
+```
+
+### Explanation
+The `no_cuda` argument has been deprecated and replaced with `use_cpu`. The new argument directly controls whether the CPU should be used for training.
+
+### Source
+[Migration Guide](https://raw.githubusercontent.com/huggingface/transformers/refs/heads/main/MIGRATION_GUIDE_V5.md)"
+8,Multiple API changes,"from transformers import Trainer, TrainingArguments
+args = TrainingArguments(output_dir='./results', no_cuda=True)
+trainer = Trainer(model=my_model, tokenizer=my_tok, args=args)","from transformers import Trainer, TrainingArguments
+args = TrainingArguments(output_dir='./results', use_cpu=True)
+trainer = Trainer(model=my_model, processing_class=my_tok, args=args)","from transformers import Trainer, TrainingArguments
+args = TrainingArguments(output_dir='./results', use_cpu=True)
+trainer = Trainer(model=my_model, processing_class=my_tok, args=args)",True,True,True,False,V5_Qwen,14.907019386999764,"### Documented API Change
+- TrainingArguments: no_cuda -> use_cpu
+- Trainer: tokenizer -> processing_class
+
+### Minimal Before/After Example
+
+#### Before
+```python
+from transformers import Trainer, TrainingArguments
+args = TrainingArguments(output_dir='./results', no_cuda=True)
+trainer = Trainer(model=my_model, tokenizer=my_tok, args=args)
+```
+
+#### After
+```python
+from transformers import Trainer, TrainingArguments
+args = TrainingArguments(output_dir='./results', use_cpu=True)
+trainer = Trainer(model=my_model, processing_class=my_tok, args=args)
+```
+
+### Explanation
+The documented argument replacements were applied using AST transformation. The resulting code passed static validation and preservation checks.
+
+### Source
+https://github.com/huggingface/transformers/blob/v5.0.0/MIGRATION_GUIDE_V5.md
+
+Generation method: deterministic AST repair."
